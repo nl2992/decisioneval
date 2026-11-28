@@ -64,22 +64,40 @@ class Panel:
     systems: list[str]
     clusters: np.ndarray | None = None   # (n,) document / prompt-cluster id
     audit_cost: np.ndarray | None = None  # (K,) cost of one verified label per system; default 1
+    mask: np.ndarray | None = None        # (n, K) bool: item i exists for system m; None = fully aligned
+    strata_names: list[str] | None = None
+    meta: dict | None = None              # provenance (panel id, declaration version and hash, transform)
 
     def __post_init__(self):
         n, K = self.Y.shape
         if self.F.shape != (n, K) or len(self.strata) != n or len(self.systems) != K:
             raise ValueError("inconsistent panel shapes")
+        M = np.ones((n, K), bool) if self.mask is None else np.asarray(self.mask, bool)
+        if M.shape != (n, K):
+            raise ValueError("mask shape")
         for name, A in (("Y", self.Y), ("F", self.F)):
-            if np.isnan(A).any() or (A < 0).any() or (A > 1).any():
-                raise ValueError(f"{name} must be complete and in [0,1] (apply the declared transform first)")
+            v = A[M]
+            if np.isnan(v).any() or (v < 0).any() or (v > 1).any():
+                raise ValueError(f"{name} must be present and in [0,1] wherever mask is set (apply the declared transform)")
+        if not M.any(axis=0).all():
+            raise ValueError("a system has no items")
+        self.mask = M
 
     @property
     def G(self) -> int:
         return int(self.strata.max()) + 1
 
+    @property
+    def aligned(self) -> bool:
+        return bool(self.mask.all())
+
     def true_cell_means(self) -> np.ndarray:
-        """Return the finite-panel oracle mu with shape (G, K). For evaluator use only."""
-        return np.stack([self.Y[self.strata == g].mean(axis=0) for g in range(self.G)])
+        """Return the finite-panel oracle mu with shape (G, K), averaged over each cell's own items. Evaluator use only."""
+        out = np.zeros((self.G, self.Y.shape[1]))
+        for g in range(self.G):
+            for m in range(self.Y.shape[1]):
+                out[g, m] = self.Y[(self.strata == g) & self.mask[:, m], m].mean()
+        return out
 
 
 @dataclass
@@ -93,6 +111,7 @@ class PolicyView:
     audit_cost: np.ndarray
     budget: float
     cell_items: MappingProxyType          # (g, m) -> read-only item index array
+    mask: np.ndarray                      # (n, K) which (item, system) pairs exist (metadata, not gold)
     _audit_fn: object = field(repr=False)
     _spent_fn: object = field(repr=False)
     _ledger_fn: object = field(repr=False)
@@ -135,13 +154,13 @@ class Replay:
         self._spent = 0.0
         self._ledger: list[AuditRecord] = []
         cost = np.ones(len(panel.systems)) if panel.audit_cost is None else np.asarray(panel.audit_cost, float)
-        cells = {(g, m): _ro(np.flatnonzero(panel.strata == g), int)
+        cells = {(g, m): _ro(np.flatnonzero((panel.strata == g) & panel.mask[:, m]), int)
                  for g in range(panel.G) for m in range(len(panel.systems))}
         self.view = PolicyView(
             F=_ro(panel.F, float), strata=_ro(panel.strata, int), systems=tuple(panel.systems),
             clusters=None if panel.clusters is None else _ro(panel.clusters),
             audit_cost=_ro(cost, float), budget=float(budget), cell_items=MappingProxyType(cells),
-            _audit_fn=self._audit, _spent_fn=lambda: self._spent, _ledger_fn=lambda: tuple(self._ledger),
+            mask=_ro(panel.mask, bool), _audit_fn=self._audit, _spent_fn=lambda: self._spent, _ledger_fn=lambda: tuple(self._ledger),
         )
         self._cost = cost
         self._cells = cells
@@ -157,6 +176,8 @@ class Replay:
             items, n = spec, len(spec)
             if (items < 0).any() or (items >= self._gold._Y.shape[0]).any():
                 raise IndexError("item out of range")
+            if not self.view.mask[items, m].all():
+                raise ValueError("item does not exist for this system")
         charge = n * self._cost[m]
         if self._spent + charge > self.view.budget + 1e-9:
             raise BudgetExceeded(f"requested {charge}, remaining {self.view.budget - self._spent}")

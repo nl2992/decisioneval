@@ -10,7 +10,8 @@ The full spec is in [docs/spec.md](docs/spec.md). Status: ✅ done · 🟡 in pr
   - `estimators/ppi`: the λ-residual estimator.
   - `certification`: Hoeffding rectangle bounds and the excess-regret certificate.
   - Unit tests cover all three.
-- ✅ Finite-panel replay (`replay.py`): gold only via paid audits, every draw charged and logged, evaluator-RNG uniform final draws. Synthetic panels (`simulation.py`), D0 uniform PPI baseline (`allocation/uniform/policy.py`). Leakage tests (`tests/leakage/`) and an end-to-end unbiasedness/coverage check (`tests/integration/`). Not yet: WMT/PPE panel loaders (blocked on the declared bounded transform).
+- ✅ Finite-panel replay (`replay.py`): gold only via paid audits, every draw charged and logged, evaluator-RNG uniform final draws. Synthetic panels (`simulation.py`), D0 uniform PPI baseline (`allocation/uniform/policy.py`). Leakage tests (`tests/leakage/`) and an end-to-end unbiasedness/coverage check (`tests/integration/`). 
+- ✅ Declaration v1.0 frozen plus amendment 01 (hash-checked by `declaration.py`). Panel loaders `datasets/wmt/loader.py` (aligned: wmt24 en-de 17×486, en-es 14×622, wmt23 en-de 12×460, nine ESA pairs) and `datasets/ppe/loader.py` (masked: 81,760 responses × 4 systems). Replay supports masked panels.
 
 ## Stage 1 (days 3–4)
 - ⬜ Synthetic coverage checks: at least 1,000 replicates per core condition. The MC SE of 95% coverage at that size is ≈ .0069.
