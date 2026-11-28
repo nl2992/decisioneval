@@ -16,3 +16,4 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - secondary: `CometKiwi-XXL-src` and `XCOMET-QE-Ensemble-src`
 
   wmt24 panels are unchanged. `decisioneval.declaration.load_declaration()` checks both hashes and raises on mismatch.
+- 2026-11-28: Synthetic coverage grid declared in `configs/stress/synthetic_grid.yaml` (SHA256 `ecc523b033d61f531a1d0372c65371281d763eaf0d7633432badb2dd5dbede85`) before the full run. Design: 120 main conditions + 4 controls, 2 budgets, 1,000 replicates, one fixed panel per condition. It uses the declared pilot of 2 per cell, δ = .05 and ε = .01.
