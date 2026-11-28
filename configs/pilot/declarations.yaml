@@ -1,0 +1,56 @@
+# DRAFT pre-declaration of W, gold transforms and proxies. See docs/declarations.md.
+# Status: DRAFT. Not frozen. To freeze, record this file's SHA256 in docs/decision_log.md
+# BEFORE any WMT per-system or per-domain human means are computed.
+version: 0.1-draft
+declared_without_viewing: [wmt_gold_means]      # see decision_log 2026-11-28
+gold_viewed_before_declaration: [ppe_correctness_per_system_means]
+
+audit_unit: segment            # one verified label = one (segment, system) human score
+audit_cost: unit               # c_m = 0, no system costs; every label costs 1
+budgets_fraction: [0.01, 0.02, 0.05, 0.10, 0.20]
+primary_budget_fraction: 0.05
+pilot_per_cell: 5              # charged to the budget
+delta: 0.05
+epsilon: 0.01                  # certification tolerance on the [0,1] utility scale
+tie_tolerance: 0.005
+
+weights:
+  nominal: panel_stratum_proportions          # WMT; PPE uses uniform over benchmarks
+  primary:   {type: emphasis_hull, rho: 0.5}
+  secondary: {type: l1_ball, radius: 0.4, floor: 0.05}
+  sensitivity:                                # E7 widths; rho = 0 is the singleton negative control
+    emphasis_hull_rho: [0.0, 0.25, 0.5, 0.75]
+    l1_radius: [0.2, 0.4, 0.6]
+
+panels:
+  wmt:
+    settings:                                 # >= 3 independent MQM settings
+      primary: {year: wmt24, lp: en-de, gold: mqm}
+      setting_2: {year: wmt24, lp: en-es, gold: mqm}
+      setting_3: {year: wmt23, lp: en-de, gold: mqm}
+      esa_replication: {year: wmt24, lp: [en-cs, en-es, en-hi, en-is, en-ja, en-ru, en-uk, en-zh, cs-uk], gold: esa}
+    systems: all_with_human_scores_excluding_references   # drop refA, refB, ...
+    items: segments_scored_for_all_included_systems
+    exclude_domains: [canary]
+    strata: domain                            # from documents/<lp>.docs
+    clusters: document_id                     # for the prompt-cluster bootstrap
+    gold_transform:
+      mqm: {primary: {name: mqm_clip, clip: 25}, sensitivity: [{name: mqm_clip, clip: 10}, {name: mqm_clip, clip: 50}, {name: mqm_no_major, threshold: 5}]}
+      esa: {primary: {name: esa_div100}, sensitivity: []}
+    proxies:                                  # reference-free only; fixed a priori, not chosen by gold correlation
+      primary_llm_judge: gemba_esa-src
+      primary_metric: MetricX-24-Hybrid-QE-src
+      secondary: [CometKiwi-XXL-src, XCOMET-QE-src]
+      transform: ecdf_midrank_per_panel       # pooled over all (segment, system) proxy scores
+  ppe:
+    role: external_validation                 # K = 4, disjoint questions per system, gold already viewed
+    benchmarks: [mmlu_pro, math, gpqa, ifeval, mbpp_plus]
+    strata: benchmark
+    nominal: uniform
+    items: response                           # (question, sample) pairs; 32 per question
+    clusters: question_id
+    gold_transform: binary
+    proxies:
+      primary: Skywork-Reward-Gemma-2-27B
+      secondary: [ArmoRM-Llama3-8B-v0.1]
+      transform: ecdf_midrank_per_benchmark
