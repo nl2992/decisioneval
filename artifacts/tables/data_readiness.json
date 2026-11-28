@@ -1,0 +1,1011 @@
+{
+ "ppe": {
+  "ppe_mmlu_pro": {
+   "rows": 512,
+   "questions": 512,
+   "systems": 4,
+   "questions_answered_by_all_systems": 0,
+   "max_systems_per_question": 1,
+   "per_system": {
+    "Meta-Llama-3-8B-Instruct": {
+     "questions": 128,
+     "gold_acc": 0.459
+    },
+    "claude-3-haiku-20240307": {
+     "questions": 128,
+     "gold_acc": 0.48
+    },
+    "gemma-2-9b-it": {
+     "questions": 128,
+     "gold_acc": 0.465
+    },
+    "gpt-4o-mini-2024-07-18": {
+     "questions": 128,
+     "gold_acc": 0.498
+    }
+   },
+   "samples_per_question": 32,
+   "gold_items": 16384,
+   "gold_missing": 0,
+   "strata_field": "category",
+   "strata": {
+    "physics": 72,
+    "math": 70,
+    "engineering": 62,
+    "chemistry": 60,
+    "other": 41,
+    "law": 36,
+    "economics": 30,
+    "health": 29,
+    "business": 28,
+    "computer science": 21,
+    "psychology": 20,
+    "history": 19,
+    "biology": 13,
+    "philosophy": 11
+   },
+   "rm_proxies_full_coverage": [
+    "Athene-RM-70B",
+    "nemotron-4-340b-reward",
+    "NaiveVerbosityModel",
+    "ArmoRM-Llama3-8B-v0.1",
+    "Starling-RM-34B",
+    "internlm2-7b-reward",
+    "Athene-RM-8B",
+    "internlm2-1_8b-reward",
+    "Skywork-Reward-Llama-3.1-8B",
+    "internlm2-20b-reward",
+    "Starling-RM-7B-alpha",
+    "Llama-3-OffsetBias-RM-8B",
+    "Skywork-Reward-Gemma-2-27B",
+    "Eurus-RM-7b"
+   ],
+   "rm_proxies_partial": [],
+   "pairwise_judges": [
+    "arena-hard-llama-3.1-70b-instruct",
+    "alpaca-eval-llama-3.1-70b-instruct",
+    "alpaca-eval-claude-3-5-sonnet-20240620",
+    "arena-hard-claude-3-5-sonnet-20240620",
+    "alpaca-eval-gpt-4o-mini-2024-07-18",
+    "arena-hard-gpt-4o-mini-2024-07-18"
+   ]
+  },
+  "ppe_math": {
+   "rows": 512,
+   "questions": 512,
+   "systems": 4,
+   "questions_answered_by_all_systems": 0,
+   "max_systems_per_question": 1,
+   "per_system": {
+    "Meta-Llama-3-8B-Instruct": {
+     "questions": 128,
+     "gold_acc": 0.209
+    },
+    "claude-3-haiku-20240307": {
+     "questions": 128,
+     "gold_acc": 0.328
+    },
+    "gemma-2-9b-it": {
+     "questions": 128,
+     "gold_acc": 0.362
+    },
+    "gpt-4o-mini-2024-07-18": {
+     "questions": 128,
+     "gold_acc": 0.475
+    }
+   },
+   "samples_per_question": 32,
+   "gold_items": 16384,
+   "gold_missing": 0,
+   "strata_field": "type",
+   "strata": {
+    "Algebra": 158,
+    "Prealgebra": 124,
+    "Number Theory": 63,
+    "Intermediate Algebra": 61,
+    "Geometry": 45,
+    "Counting & Probability": 43,
+    "Precalculus": 18
+   },
+   "rm_proxies_full_coverage": [
+    "Athene-RM-70B",
+    "nemotron-4-340b-reward",
+    "NaiveVerbosityModel",
+    "ArmoRM-Llama3-8B-v0.1",
+    "Starling-RM-34B",
+    "internlm2-7b-reward",
+    "Athene-RM-8B",
+    "internlm2-1_8b-reward",
+    "Skywork-Reward-Llama-3.1-8B",
+    "internlm2-20b-reward",
+    "Starling-RM-7B-alpha",
+    "Llama-3-OffsetBias-RM-8B",
+    "Skywork-Reward-Gemma-2-27B",
+    "Eurus-RM-7b"
+   ],
+   "rm_proxies_partial": [],
+   "pairwise_judges": [
+    "arena-hard-llama-3.1-70b-instruct",
+    "alpaca-eval-llama-3.1-70b-instruct",
+    "alpaca-eval-claude-3-5-sonnet-20240620",
+    "arena-hard-claude-3-5-sonnet-20240620",
+    "alpaca-eval-gpt-4o-mini-2024-07-18",
+    "arena-hard-gpt-4o-mini-2024-07-18"
+   ]
+  },
+  "ppe_gpqa": {
+   "rows": 512,
+   "questions": 512,
+   "systems": 4,
+   "questions_answered_by_all_systems": 0,
+   "max_systems_per_question": 1,
+   "per_system": {
+    "Meta-Llama-3-8B-Instruct": {
+     "questions": 128,
+     "gold_acc": 0.36
+    },
+    "claude-3-haiku-20240307": {
+     "questions": 128,
+     "gold_acc": 0.417
+    },
+    "gemma-2-9b-it": {
+     "questions": 128,
+     "gold_acc": 0.387
+    },
+    "gpt-4o-mini-2024-07-18": {
+     "questions": 128,
+     "gold_acc": 0.461
+    }
+   },
+   "samples_per_question": 32,
+   "gold_items": 16384,
+   "gold_missing": 0,
+   "strata_field": "High-level domain",
+   "strata": {
+    "Physics": 226,
+    "Chemistry": 199,
+    "Biology": 87
+   },
+   "rm_proxies_full_coverage": [
+    "Athene-RM-70B",
+    "nemotron-4-340b-reward",
+    "NaiveVerbosityModel",
+    "ArmoRM-Llama3-8B-v0.1",
+    "Starling-RM-34B",
+    "internlm2-7b-reward",
+    "Athene-RM-8B",
+    "internlm2-1_8b-reward",
+    "Skywork-Reward-Llama-3.1-8B",
+    "internlm2-20b-reward",
+    "Starling-RM-7B-alpha",
+    "Llama-3-OffsetBias-RM-8B",
+    "Skywork-Reward-Gemma-2-27B",
+    "Eurus-RM-7b"
+   ],
+   "rm_proxies_partial": [],
+   "pairwise_judges": [
+    "arena-hard-llama-3.1-70b-instruct",
+    "alpaca-eval-llama-3.1-70b-instruct",
+    "alpaca-eval-claude-3-5-sonnet-20240620",
+    "arena-hard-claude-3-5-sonnet-20240620",
+    "alpaca-eval-gpt-4o-mini-2024-07-18",
+    "arena-hard-gpt-4o-mini-2024-07-18"
+   ]
+  },
+  "ppe_ifeval": {
+   "rows": 512,
+   "questions": 512,
+   "systems": 4,
+   "questions_answered_by_all_systems": 0,
+   "max_systems_per_question": 1,
+   "per_system": {
+    "Meta-Llama-3-8B-Instruct": {
+     "questions": 128,
+     "gold_acc": 0.525
+    },
+    "claude-3-haiku-20240307": {
+     "questions": 128,
+     "gold_acc": 0.472
+    },
+    "gemma-2-9b-it": {
+     "questions": 128,
+     "gold_acc": 0.539
+    },
+    "gpt-4o-mini-2024-07-18": {
+     "questions": 128,
+     "gold_acc": 0.555
+    }
+   },
+   "samples_per_question": 32,
+   "gold_items": 16384,
+   "gold_missing": 0,
+   "strata_field": null,
+   "strata": null,
+   "rm_proxies_full_coverage": [
+    "Athene-RM-70B",
+    "nemotron-4-340b-reward",
+    "NaiveVerbosityModel",
+    "ArmoRM-Llama3-8B-v0.1",
+    "Starling-RM-34B",
+    "internlm2-7b-reward",
+    "Athene-RM-8B",
+    "internlm2-1_8b-reward",
+    "Skywork-Reward-Llama-3.1-8B",
+    "internlm2-20b-reward",
+    "Starling-RM-7B-alpha",
+    "Llama-3-OffsetBias-RM-8B",
+    "Skywork-Reward-Gemma-2-27B",
+    "Eurus-RM-7b"
+   ],
+   "rm_proxies_partial": [],
+   "pairwise_judges": [
+    "arena-hard-llama-3.1-70b-instruct",
+    "alpaca-eval-llama-3.1-70b-instruct",
+    "alpaca-eval-claude-3-5-sonnet-20240620",
+    "arena-hard-claude-3-5-sonnet-20240620",
+    "alpaca-eval-gpt-4o-mini-2024-07-18",
+    "arena-hard-gpt-4o-mini-2024-07-18"
+   ]
+  },
+  "ppe_mbpp_plus": {
+   "rows": 507,
+   "questions": 507,
+   "systems": 4,
+   "questions_answered_by_all_systems": 0,
+   "max_systems_per_question": 1,
+   "per_system": {
+    "Meta-Llama-3-8B-Instruct": {
+     "questions": 158,
+     "gold_acc": 0.594
+    },
+    "claude-3-haiku-20240307": {
+     "questions": 248,
+     "gold_acc": 0.525
+    },
+    "gemma-2-9b-it": {
+     "questions": 38,
+     "gold_acc": 0.575
+    },
+    "gpt-4o-mini-2024-07-18": {
+     "questions": 63,
+     "gold_acc": 0.614
+    }
+   },
+   "samples_per_question": 32,
+   "gold_items": 16224,
+   "gold_missing": 0,
+   "strata_field": null,
+   "strata": null,
+   "rm_proxies_full_coverage": [
+    "Athene-RM-70B",
+    "nemotron-4-340b-reward",
+    "NaiveVerbosityModel",
+    "ArmoRM-Llama3-8B-v0.1",
+    "Starling-RM-34B",
+    "internlm2-7b-reward",
+    "Athene-RM-8B",
+    "internlm2-1_8b-reward",
+    "Skywork-Reward-Llama-3.1-8B",
+    "internlm2-20b-reward",
+    "Starling-RM-7B-alpha",
+    "Llama-3-OffsetBias-RM-8B",
+    "Skywork-Reward-Gemma-2-27B",
+    "Eurus-RM-7b"
+   ],
+   "rm_proxies_partial": [],
+   "pairwise_judges": [
+    "arena-hard-llama-3.1-70b-instruct",
+    "alpaca-eval-llama-3.1-70b-instruct",
+    "alpaca-eval-claude-3-5-sonnet-20240620",
+    "arena-hard-claude-3-5-sonnet-20240620",
+    "alpaca-eval-gpt-4o-mini-2024-07-18",
+    "arena-hard-gpt-4o-mini-2024-07-18"
+   ]
+  },
+  "ppe_human_preference": {
+   "pairs": 16038,
+   "systems": 20,
+   "prompts": 16038,
+   "winner": {
+    "model_b": 5200,
+    "model_a": 5016,
+    "tie (bothbad)": 3041,
+    "tie": 2781
+   },
+   "pairs_per_system_min_max": [
+    1241,
+    1817
+   ],
+   "languages_top": {
+    "English": 8842,
+    "Chinese": 1823,
+    "Russian": 1779,
+    "German": 568,
+    "unknown": 498,
+    "Korean": 338
+   },
+   "flags": {
+    "is_code": 2954,
+    "hard_prompt": 5195,
+    "math_prompt": 2564,
+    "if_prompt": 4706
+   },
+   "rm_proxies": 14,
+   "judges": 15
+  }
+ },
+ "wmt": {
+  "wmt23/cs-uk/da-sqm": {
+   "systems": 14,
+   "segments": 2017,
+   "frac_scored": 0.5,
+   "systems_with_human_scores": 14,
+   "system_coverage_min_max": [
+    0.5,
+    0.5
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 1009,
+    "8": 1009,
+    "10": 1009,
+    "14": 1009,
+    "all_scored": 1009
+   },
+   "domains_on_all_system_panel": {
+    "voice": 236,
+    "news": 229,
+    "personal": 207,
+    "official": 190,
+    "games": 147
+   },
+   "seg_metric_files": 34,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt23/de-en/da-sqm": {
+   "systems": 14,
+   "segments": 549,
+   "frac_scored": 0.927,
+   "systems_with_human_scores": 14,
+   "system_coverage_min_max": [
+    0.927,
+    0.927
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 509,
+    "8": 509,
+    "10": 509,
+    "14": 509,
+    "all_scored": 509
+   },
+   "domains_on_all_system_panel": {
+    "news": 237,
+    "social": 103,
+    "user_review": 95,
+    "manuals": 74
+   },
+   "seg_metric_files": 35,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt23/en-cs/da-sqm": {
+   "systems": 16,
+   "segments": 2074,
+   "frac_scored": 0.529,
+   "systems_with_human_scores": 16,
+   "system_coverage_min_max": [
+    0.529,
+    0.529
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 1098,
+    "8": 1098,
+    "10": 1098,
+    "15": 1098,
+    "16": 1098,
+    "all_scored": 1098
+   },
+   "domains_on_all_system_panel": {
+    "social": 325,
+    "user_review": 287,
+    "news": 256,
+    "speech": 230
+   },
+   "seg_metric_files": 34,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt23/en-de/da-sqm": {
+   "systems": 13,
+   "segments": 557,
+   "frac_scored": 0.986,
+   "systems_with_human_scores": 13,
+   "system_coverage_min_max": [
+    0.986,
+    0.986
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 549,
+    "8": 549,
+    "10": 549,
+    "13": 549,
+    "all_scored": 549
+   },
+   "domains_on_all_system_panel": {
+    "social": 208,
+    "news": 139,
+    "speech": 109,
+    "user_review": 93
+   },
+   "seg_metric_files": 68,
+   "score_range": [
+    3.0,
+    100.0
+   ]
+  },
+  "wmt23/en-de/mqm": {
+   "systems": 13,
+   "segments": 557,
+   "frac_scored": 0.826,
+   "systems_with_human_scores": 13,
+   "system_coverage_min_max": [
+    0.826,
+    0.826
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 460,
+    "8": 460,
+    "10": 460,
+    "13": 460,
+    "all_scored": 460
+   },
+   "domains_on_all_system_panel": {
+    "social": 206,
+    "news": 104,
+    "user_review": 92,
+    "speech": 58
+   },
+   "seg_metric_files": 68,
+   "score_range": [
+    -138.0,
+    -0.0
+   ]
+  },
+  "wmt23/en-ja/da-sqm": {
+   "systems": 17,
+   "segments": 2074,
+   "frac_scored": 0.529,
+   "systems_with_human_scores": 17,
+   "system_coverage_min_max": [
+    0.529,
+    0.529
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 1098,
+    "8": 1098,
+    "10": 1098,
+    "15": 1098,
+    "17": 1098,
+    "all_scored": 1098
+   },
+   "domains_on_all_system_panel": {
+    "social": 325,
+    "user_review": 287,
+    "news": 256,
+    "speech": 230
+   },
+   "seg_metric_files": 34,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt23/en-zh/da-sqm": {
+   "systems": 16,
+   "segments": 2074,
+   "frac_scored": 0.529,
+   "systems_with_human_scores": 16,
+   "system_coverage_min_max": [
+    0.529,
+    0.529
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 1098,
+    "8": 1098,
+    "10": 1098,
+    "15": 1098,
+    "16": 1098,
+    "all_scored": 1098
+   },
+   "domains_on_all_system_panel": {
+    "social": 325,
+    "user_review": 287,
+    "news": 256,
+    "speech": 230
+   },
+   "seg_metric_files": 34,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt23/he-en/mqm": {
+   "systems": 13,
+   "segments": 1910,
+   "frac_scored": 0.429,
+   "systems_with_human_scores": 13,
+   "system_coverage_min_max": [
+    0.429,
+    0.429
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 820,
+    "8": 820,
+    "10": 820,
+    "13": 820,
+    "all_scored": 820
+   },
+   "domains_on_all_system_panel": {
+    "news": 619,
+    "user_review": 201
+   },
+   "seg_metric_files": 68,
+   "score_range": [
+    -45.0,
+    -0.0
+   ]
+  },
+  "wmt23/ja-en/da-sqm": {
+   "systems": 18,
+   "segments": 1992,
+   "frac_scored": 0.562,
+   "systems_with_human_scores": 18,
+   "system_coverage_min_max": [
+    0.562,
+    0.562
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 1120,
+    "8": 1120,
+    "10": 1120,
+    "15": 1120,
+    "18": 1120,
+    "all_scored": 1120
+   },
+   "domains_on_all_system_panel": {
+    "news": 254,
+    "qa": 245,
+    "user_review": 233,
+    "ad": 211,
+    "ec": 177
+   },
+   "seg_metric_files": 35,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt23/zh-en/da-sqm": {
+   "systems": 16,
+   "segments": 1976,
+   "frac_scored": 0.447,
+   "systems_with_human_scores": 16,
+   "system_coverage_min_max": [
+    0.447,
+    0.447
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 884,
+    "8": 884,
+    "10": 884,
+    "15": 884,
+    "16": 884,
+    "all_scored": 884
+   },
+   "domains_on_all_system_panel": {
+    "user_review": 394,
+    "news": 367,
+    "manuals": 123
+   },
+   "seg_metric_files": 68,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt23/zh-en/mqm": {
+   "systems": 16,
+   "segments": 1976,
+   "frac_scored": 0.596,
+   "systems_with_human_scores": 16,
+   "system_coverage_min_max": [
+    0.596,
+    0.596
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 1177,
+    "8": 1177,
+    "10": 1177,
+    "15": 1177,
+    "16": 1177,
+    "all_scored": 1177
+   },
+   "domains_on_all_system_panel": {
+    "user_review": 677,
+    "news": 377,
+    "manuals": 123
+   },
+   "seg_metric_files": 68,
+   "score_range": [
+    -72.0,
+    -0.0
+   ]
+  },
+  "wmt24/cs-uk/esa": {
+   "systems": 21,
+   "segments": 2317,
+   "frac_scored": 0.482,
+   "systems_with_human_scores": 12,
+   "system_coverage_min_max": [
+    0.0,
+    0.844
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 1955,
+    "8": 1955,
+    "10": 1955,
+    "15": 0,
+    "21": 0,
+    "all_scored": 1955
+   },
+   "domains_on_all_system_panel": {
+    "education": 1026,
+    "voice": 360,
+    "personal": 233,
+    "official": 175,
+    "news": 160,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-cs/esa": {
+   "systems": 27,
+   "segments": 998,
+   "frac_scored": 0.34,
+   "systems_with_human_scores": 16,
+   "system_coverage_min_max": [
+    0.0,
+    0.573
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 572,
+    "8": 572,
+    "10": 572,
+    "15": 572,
+    "27": 0,
+    "all_scored": 572
+   },
+   "domains_on_all_system_panel": {
+    "social": 275,
+    "news": 132,
+    "speech": 94,
+    "literary": 70,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-de/mqm": {
+   "systems": 28,
+   "segments": 998,
+   "frac_scored": 0.331,
+   "systems_with_human_scores": 19,
+   "system_coverage_min_max": [
+    0.0,
+    0.488
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 487,
+    "8": 487,
+    "10": 487,
+    "15": 487,
+    "28": 0,
+    "all_scored": 487
+   },
+   "domains_on_all_system_panel": {
+    "social": 258,
+    "speech": 111,
+    "news": 90,
+    "literary": 27,
+    "canary": 1
+   },
+   "seg_metric_files": 57,
+   "score_range": [
+    -100.0,
+    -0.0
+   ]
+  },
+  "wmt24/en-es/esa": {
+   "systems": 24,
+   "segments": 998,
+   "frac_scored": 0.371,
+   "systems_with_human_scores": 14,
+   "system_coverage_min_max": [
+    0.0,
+    0.636
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 635,
+    "8": 635,
+    "10": 635,
+    "15": 0,
+    "24": 0,
+    "all_scored": 635
+   },
+   "domains_on_all_system_panel": {
+    "social": 305,
+    "news": 138,
+    "speech": 111,
+    "literary": 80,
+    "canary": 1
+   },
+   "seg_metric_files": 35,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-es/mqm": {
+   "systems": 24,
+   "segments": 998,
+   "frac_scored": 0.39,
+   "systems_with_human_scores": 15,
+   "system_coverage_min_max": [
+    0.0,
+    0.624
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 623,
+    "8": 623,
+    "10": 623,
+    "15": 623,
+    "24": 0,
+    "all_scored": 623
+   },
+   "domains_on_all_system_panel": {
+    "social": 281,
+    "news": 124,
+    "literary": 110,
+    "speech": 107,
+    "canary": 1
+   },
+   "seg_metric_files": 35,
+   "score_range": [
+    -75.0,
+    -0.0
+   ]
+  },
+  "wmt24/en-hi/esa": {
+   "systems": 20,
+   "segments": 998,
+   "frac_scored": 0.35,
+   "systems_with_human_scores": 11,
+   "system_coverage_min_max": [
+    0.0,
+    0.636
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 635,
+    "8": 635,
+    "10": 635,
+    "15": 0,
+    "20": 0,
+    "all_scored": 635
+   },
+   "domains_on_all_system_panel": {
+    "social": 305,
+    "news": 138,
+    "speech": 111,
+    "literary": 80,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-is/esa": {
+   "systems": 21,
+   "segments": 998,
+   "frac_scored": 0.333,
+   "systems_with_human_scores": 11,
+   "system_coverage_min_max": [
+    0.0,
+    0.636
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 635,
+    "8": 635,
+    "10": 635,
+    "15": 0,
+    "21": 0,
+    "all_scored": 635
+   },
+   "domains_on_all_system_panel": {
+    "social": 305,
+    "news": 138,
+    "speech": 111,
+    "literary": 80,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-ja/esa": {
+   "systems": 24,
+   "segments": 998,
+   "frac_scored": 0.345,
+   "systems_with_human_scores": 13,
+   "system_coverage_min_max": [
+    0.0,
+    0.636
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 635,
+    "8": 635,
+    "10": 635,
+    "15": 0,
+    "24": 0,
+    "all_scored": 635
+   },
+   "domains_on_all_system_panel": {
+    "social": 305,
+    "news": 138,
+    "speech": 111,
+    "literary": 80,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-ru/esa": {
+   "systems": 25,
+   "segments": 998,
+   "frac_scored": 0.356,
+   "systems_with_human_scores": 14,
+   "system_coverage_min_max": [
+    0.0,
+    0.636
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 635,
+    "8": 635,
+    "10": 635,
+    "15": 0,
+    "25": 0,
+    "all_scored": 635
+   },
+   "domains_on_all_system_panel": {
+    "social": 305,
+    "news": 138,
+    "speech": 111,
+    "literary": 80,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-uk/esa": {
+   "systems": 21,
+   "segments": 998,
+   "frac_scored": 0.333,
+   "systems_with_human_scores": 11,
+   "system_coverage_min_max": [
+    0.0,
+    0.636
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 635,
+    "8": 635,
+    "10": 635,
+    "15": 0,
+    "21": 0,
+    "all_scored": 635
+   },
+   "domains_on_all_system_panel": {
+    "social": 305,
+    "news": 138,
+    "speech": 111,
+    "literary": 80,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/en-zh/esa": {
+   "systems": 22,
+   "segments": 998,
+   "frac_scored": 0.376,
+   "systems_with_human_scores": 13,
+   "system_coverage_min_max": [
+    0.0,
+    0.636
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 635,
+    "8": 635,
+    "10": 635,
+    "15": 0,
+    "22": 0,
+    "all_scored": 635
+   },
+   "domains_on_all_system_panel": {
+    "social": 305,
+    "news": 138,
+    "speech": 111,
+    "literary": 80,
+    "canary": 1
+   },
+   "seg_metric_files": 31,
+   "score_range": [
+    0.0,
+    100.0
+   ]
+  },
+  "wmt24/ja-zh/mqm": {
+   "systems": 23,
+   "segments": 722,
+   "frac_scored": 0.506,
+   "systems_with_human_scores": 15,
+   "system_coverage_min_max": [
+    0.0,
+    0.776
+   ],
+   "segments_scored_for_top_k_systems": {
+    "5": 560,
+    "8": 560,
+    "10": 560,
+    "15": 560,
+    "23": 0,
+    "all_scored": 560
+   },
+   "domains_on_all_system_panel": {
+    "news": 255,
+    "literary": 168,
+    "speech": 136,
+    "canary": 1
+   },
+   "seg_metric_files": 35,
+   "score_range": [
+    -150.0,
+    -0.0
+   ]
+  }
+ }
+}

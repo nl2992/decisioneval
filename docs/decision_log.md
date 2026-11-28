@@ -3,3 +3,7 @@
 Each entry is dated. Record a threshold **before** the run it governs.
 
 - 2026-11-28: Repo scaffolded from docs/spec.md. Nothing is frozen yet. The primary budget, ε, the W definitions and the 15% gate are provisional.
+- 2026-11-28: Data readiness run (`scripts/validate_panel.py`).
+  - **Gold already viewed:** per-system gold means were computed for PPE correctness during the readiness check (see data_readiness.md). PPE is therefore unsuitable as a blind test panel for choosing W. Any W used on PPE must be declared from benchmark metadata only, and this viewing must be disclosed.
+  - **WMT gold not viewed:** for WMT, only coverage, domain counts and the overall score range were computed. No per-system or per-domain human means were looked at. W for WMT must be declared before computing any.
+  - **Primary-panel choice:** WMT (wmt24 en-de / en-es MQM, wmt23 en-de MQM, plus ESA pairs). PPE correctness becomes external validation, for two reasons: K = 4 < 5, and each system answered a disjoint set of questions, so no common-item panel exists.

@@ -4,7 +4,7 @@ The full spec is in [docs/spec.md](docs/spec.md). Status: ✅ done · 🟡 in pr
 
 ## Stage 0 (days 1–2)
 - 🟡 Read the closest papers, including **Ao et al. v2 EC.6**, which is the main novelty risk. PDFs are listed in `papers/manifest.csv`.
-- ⬜ Validate the WMT and PPE manifests (licence, SHA256, systems, aligned items, strata, missingness). Fill in `docs/data_readiness.md`.
+- ✅ WMT and PPE fetched (`scripts/fetch_data.py`, SHA256 in `data/manifests/sources.json`) and validated (`scripts/validate_panel.py`); counts in [docs/data_readiness.md](docs/data_readiness.md). WMT is the primary panel. PPE correctness is external validation only (4 systems, no common items). Per-WMT-test-set licence terms still to confirm.
 - 🟡 Exact regret oracle:
   - `objectives/regret`: vertex enumeration plus a per-pair LP cross-check.
   - `estimators/ppi`: the λ-residual estimator.
