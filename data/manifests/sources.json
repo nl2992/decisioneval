@@ -1,0 +1,45 @@
+{
+  "ppe/PPE-GPQA-Best-of-K/train-00000-of-00001.parquet": {
+    "bytes": 13675059,
+    "fetched": "2026-11-28",
+    "sha256": "1b132b3f220d557c81d67531087995226863bfe89d7e883b949760008e62bcd2",
+    "source": "hf://datasets/lmarena-ai/PPE-GPQA-Best-of-K"
+  },
+  "ppe/PPE-Human-Preference-V1/test-00000-of-00001.parquet": {
+    "bytes": 40083491,
+    "fetched": "2026-11-28",
+    "sha256": "9b0207046265a83edc2326c512dc82c732ad873e51e9441e1c9820ccd64fbdfa",
+    "source": "hf://datasets/lmarena-ai/PPE-Human-Preference-V1"
+  },
+  "ppe/PPE-IFEval-Best-of-K/train-00000-of-00001.parquet": {
+    "bytes": 13997516,
+    "fetched": "2026-11-28",
+    "sha256": "0cb8fac1afd7170eda42e6dcebba8dc993eee28fd97c5d61b1c232df53d7cc83",
+    "source": "hf://datasets/lmarena-ai/PPE-IFEval-Best-of-K"
+  },
+  "ppe/PPE-MATH-Best-of-K/train-00000-of-00001.parquet": {
+    "bytes": 12452688,
+    "fetched": "2026-11-28",
+    "sha256": "79c0da99b5ebc4f72515b62501d5f3633c8c68aa8173f688bcb53f5daac2c674",
+    "source": "hf://datasets/lmarena-ai/PPE-MATH-Best-of-K"
+  },
+  "ppe/PPE-MBPP-Plus-Best-of-K/train-00000-of-00001.parquet": {
+    "bytes": 10040281,
+    "fetched": "2026-11-28",
+    "sha256": "858378a831995c965d4e1688f8294b60555d6c925ed5a3c4c76c62fdfae93653",
+    "source": "hf://datasets/lmarena-ai/PPE-MBPP-Plus-Best-of-K"
+  },
+  "ppe/PPE-MMLU-Pro-Best-of-K/train-00000-of-00001.parquet": {
+    "bytes": 11047550,
+    "fetched": "2026-11-28",
+    "sha256": "2e34709945fba0ba679c366c7b9037270fb480698739836dd71ce83f711d5ed7",
+    "source": "hf://datasets/lmarena-ai/PPE-MMLU-Pro-Best-of-K"
+  },
+  "wmt/mt-metrics-eval-v2.tgz": {
+    "bytes": 911710790,
+    "fetched": "2026-11-28",
+    "licence": "toolkit Apache-2.0; data terms per WMT (check per test set)",
+    "sha256": "6708eec9aaa8a9deca5e370bdd0e23db4881aeca129f29d5281575eaa66c7e10",
+    "source": "https://data.statmt.org/wmt26/mt-metrics-eval-v2.tgz"
+  }
+}
