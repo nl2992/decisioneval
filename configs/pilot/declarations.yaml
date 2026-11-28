@@ -1,4 +1,4 @@
-# DRAFT pre-declaration of W, gold transforms and proxies. See docs/declarations.md.
+# Pre-declaration v1.0 of W, gold transforms and proxies. See docs/declarations.md.
 # Status: FROZEN 2026-11-28 (SHA256 recorded in docs/decision_log.md) before any WMT
 # per-system or per-domain human means were computed. Changes need a new version + log entry.
 version: 1.0
