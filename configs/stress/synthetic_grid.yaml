@@ -1,0 +1,36 @@
+# Stage 1 synthetic coverage grid (spec §9). Declared before running; see docs/decision_log.md.
+# Finite-panel replay: one fixed panel per condition, then `replicates` independent audit seeds
+# on that panel. Coverage and false certification are conditional on the panel, matching the
+# finite-population target.
+replicates: 1000
+pilot_per_cell: 2
+delta: 0.05
+epsilon: 0.01
+budgets: [0.05, 0.20]
+W:
+  nominal: uniform
+  primary: {type: emphasis_hull, rho: 0.5}
+  control: {type: singleton}
+main:                       # full factorial
+  K: [5, 10, 20]
+  G: [4, 8]
+  n_per_group: [200, 1000]
+  proxy:
+    unbiased:      {proxy: logit, proxy_noise: 0.5}
+    arm_biased:    {proxy: logit, proxy_noise: 0.5, arm_bias: normal_sd_0.5}
+    group_biased:  {proxy: logit, proxy_noise: 0.5, group_bias: normal_sd_0.5}
+    perfect:       {proxy: perfect}
+    uninformative: {proxy: uninformative}
+controls:                   # negative controls at K=10, G=4, n=500
+  near_tied: {ability_scale: 0.05}
+  dominant:  {dominant_gap: 2.0}
+  control_proxies: [unbiased, arm_biased]
+arms: [ppi_uniform, human_uniform, proxy_only]
+metrics:
+  - simultaneous_coverage       # P(all cell intervals cover mu); target >= 1 - delta
+  - false_certificate_rate      # P(CERTIFIED and excess > epsilon); target <= delta
+  - certification_rate
+  - excess_regret_mean          # primary W and singleton W
+  - max_abs_bias_z              # max over cells of |mean(mu_hat - mu)| / MC se; ~N(0,1) per cell under unbiasedness
+  - mse_ratio_ppi_over_human
+  - empty_interval_rate

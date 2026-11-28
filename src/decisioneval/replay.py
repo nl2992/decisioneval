@@ -147,7 +147,11 @@ class PolicyView:
 class Replay:
     """Owns the gold labels and the purchase ledger. Hands out one PolicyView per run."""
 
-    def __init__(self, panel: Panel, budget: float, seed: int):
+    def __init__(self, panel: Panel, budget: float, seed: int, keep_ledger: bool = True):
+        """keep_ledger=False skips the per-label records (spend is still enforced). It is for large
+        simulation grids only; the draws are identical, and each run's ledger is then just its count."""
+        self._keep_ledger = keep_ledger
+        self._n_audits = 0
         self._gold = _Gold(panel.Y)
         self._panel_meta = panel
         self._rng = np.random.default_rng(seed)
@@ -185,8 +189,10 @@ class Replay:
             items = pool[self._rng.integers(0, len(pool), n)]   # evaluator RNG, uniform with replacement
         y = self._gold._Y[items, m].copy()
         self._spent += charge
-        self._ledger.extend(AuditRecord(int(i), m, float(v), float(self._cost[m]), mode, stage)
-                            for i, v in zip(items, y))
+        self._n_audits += len(items)
+        if self._keep_ledger:
+            self._ledger.extend(AuditRecord(int(i), m, float(v), float(self._cost[m]), mode, stage)
+                                for i, v in zip(items, y))
         return (items.copy(), y) if mode == "cell" else y
 
     # Evaluator-only accessors. These are never passed to a policy.

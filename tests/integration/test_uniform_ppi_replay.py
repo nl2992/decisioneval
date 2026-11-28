@@ -41,3 +41,24 @@ def test_proxy_reduces_error_when_proxy_is_informative():
             e.append(((out["mu_hat"] - mu) ** 2).mean())
         mse[use] = np.mean(e)
     assert mse[True] < mse[False]
+
+
+def test_ledgerless_replay_gives_identical_results():
+    panel = synthetic_panel(K=5, G=4, n_per_group=100, seed=2, arm_bias=[0.5, 0, 0, 0, -0.5])
+    a = uniform_ppi(Replay(panel, budget=400, seed=9).view, np.eye(4), pilot_per_cell=2, seed=4)
+    rep = Replay(panel, budget=400, seed=9, keep_ledger=False)
+    b = uniform_ppi(rep.view, np.eye(4), pilot_per_cell=2, seed=4)
+    for k in ("mu_hat", "n", "lam", "L", "U"):
+        assert np.array_equal(a[k], b[k])
+    assert a["spent"] == b["spent"] == rep._n_audits and rep.view.ledger == ()
+
+
+def test_proxy_modes_and_controls():
+    from decisioneval.simulation import synthetic_panel as sp
+    p = sp(K=3, G=2, n_per_group=50, proxy="perfect")
+    assert np.array_equal(p.F, p.Y)
+    p = sp(K=3, G=2, n_per_group=2000, proxy="uninformative", seed=1)
+    assert abs(np.corrcoef(p.F.ravel(), p.Y.ravel())[0, 1]) < 0.05
+    p = sp(K=4, G=4, n_per_group=4000, dominant_gap=3.0, seed=1)
+    mu = p.true_cell_means()
+    assert (mu.argmax(axis=1) == 0).all()
