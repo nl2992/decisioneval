@@ -1,0 +1,19 @@
+key,role,title,venue,pdf_url
+ao2026textual_v2,closest competitor (read EC.6),Designing Service Systems from Textual Evidence (v2),arXiv 2601.21471v2,https://arxiv.org/pdf/2601.21471v2
+ao2026textual_v1,closest competitor (v1),Designing Service Systems from Textual Evidence (v1),arXiv 2601.21471v1,https://arxiv.org/pdf/2601.21471v1
+zouhar2026dynamic,NLP allocation baseline,Dynamically Allocating Evaluation Effort for Model Ranking,EMNLP Findings 2026,https://aclanthology.org/2026.findings-emnlp.360.pdf
+chen2026noisyjudge,correction baseline,Efficient Inference for Noisy LLM-as-a-Judge Evaluation,ICML 2026,https://raw.githubusercontent.com/mlresearch/v306/main/assets/chen26cq/chen26cq.pdf
+xu2026judgeaware,pairwise track,Judge-Aware Ranking,ICML 2026,https://raw.githubusercontent.com/mlresearch/v306/main/assets/xu26ay/xu26ay.pdf
+balkir2026confident,continuous-score ranker,Confident Rankings with Fewer Items,EMNLP 2026,https://aclanthology.org/2026.emnlp-main.2068.pdf
+kossen2021activetesting,essential comparator,Active Testing: Sample-Efficient Model Evaluation,ICML 2021,https://arxiv.org/pdf/2103.05331
+zrnic2024asi,essential comparator,Active Statistical Inference,ICML 2024,https://raw.githubusercontent.com/mlresearch/v235/main/assets/zrnic24a/zrnic24a.pdf
+angelopoulos2023ppi,mandatory baseline,Prediction-Powered Inference,Science 2023,https://arxiv.org/pdf/2301.09633
+angelopoulos2023ppipp,mandatory baseline,PPI++: Efficient Prediction-Powered Inference,arXiv 2311.01453,https://arxiv.org/pdf/2311.01453
+chen2025mobai,overlap check,Optimal Multi-Objective Best Arm Identification,AISTATS 2025,https://raw.githubusercontent.com/mlresearch/v258/main/assets/chen25b/chen25b.pdf
+kone2024psi,Pareto comparator,Bandit Pareto Set Identification,AISTATS 2024,https://arxiv.org/pdf/2311.03992
+kone2025cpsi,Pareto comparator,Constrained Pareto Set Identification,ICML 2025,https://raw.githubusercontent.com/mlresearch/v267/main/assets/kone25a/kone25a.pdf
+fan2020drselection,maximin comparator,Distributionally Robust Selection of the Best (Fan Hong Zhang),Management Science 2020 (paywalled; doi 10.1287/mnsc.2018.3213),
+yang2026fairjudge,proxy ablation,FairJudge,ICML 2026,https://raw.githubusercontent.com/mlresearch/v306/main/assets/yang26n/yang26n.pdf
+frick2024ppe,data (PPE),How to Evaluate Reward Models for RLHF (PPE),arXiv 2410.14872,https://arxiv.org/pdf/2410.14872
+tan2024judgebench,data (JudgeBench),JudgeBench,arXiv 2410.12784,https://arxiv.org/pdf/2410.12784
+arora2025healthbench,data (HealthBench),HealthBench,arXiv 2505.08775,https://arxiv.org/pdf/2505.08775

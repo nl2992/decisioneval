@@ -1,0 +1,19 @@
+key,status,url
+ao2026textual_v2,cached,https://arxiv.org/pdf/2601.21471v2
+ao2026textual_v1,cached,https://arxiv.org/pdf/2601.21471v1
+zouhar2026dynamic,cached,https://aclanthology.org/2026.findings-emnlp.360.pdf
+chen2026noisyjudge,cached,https://raw.githubusercontent.com/mlresearch/v306/main/assets/chen26cq/chen26cq.pdf
+xu2026judgeaware,cached,https://raw.githubusercontent.com/mlresearch/v306/main/assets/xu26ay/xu26ay.pdf
+balkir2026confident,cached,https://aclanthology.org/2026.emnlp-main.2068.pdf
+kossen2021activetesting,ok 3348KB,https://arxiv.org/pdf/2103.05331
+zrnic2024asi,cached,https://raw.githubusercontent.com/mlresearch/v235/main/assets/zrnic24a/zrnic24a.pdf
+angelopoulos2023ppi,cached,https://arxiv.org/pdf/2301.09633
+angelopoulos2023ppipp,cached,https://arxiv.org/pdf/2311.01453
+chen2025mobai,cached,https://raw.githubusercontent.com/mlresearch/v258/main/assets/chen25b/chen25b.pdf
+kone2024psi,ok 1140KB,https://arxiv.org/pdf/2311.03992
+kone2025cpsi,cached,https://raw.githubusercontent.com/mlresearch/v267/main/assets/kone25a/kone25a.pdf
+fan2020drselection,no_url,
+yang2026fairjudge,cached,https://raw.githubusercontent.com/mlresearch/v306/main/assets/yang26n/yang26n.pdf
+frick2024ppe,cached,https://arxiv.org/pdf/2410.14872
+tan2024judgebench,cached,https://arxiv.org/pdf/2410.12784
+arora2025healthbench,cached,https://arxiv.org/pdf/2505.08775

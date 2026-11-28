@@ -1,0 +1,40 @@
+# PLAN — DecisionEval
+
+The full spec is in [docs/spec.md](docs/spec.md). Status: ✅ done · 🟡 in progress · ⬜ not started.
+
+## Stage 0 (days 1–2)
+- 🟡 Read the closest papers, including **Ao et al. v2 EC.6**, which is the main novelty risk. PDFs are listed in `papers/manifest.csv`.
+- ⬜ Validate the WMT and PPE manifests (licence, SHA256, systems, aligned items, strata, missingness). Fill in `docs/data_readiness.md`.
+- 🟡 Exact regret oracle:
+  - `objectives/regret`: vertex enumeration plus a per-pair LP cross-check.
+  - `estimators/ppi`: the λ-residual estimator.
+  - `certification`: Hoeffding rectangle bounds and the excess-regret certificate.
+  - Unit tests cover all three.
+- ⬜ Finite-panel replay with gold hidden behind paid audits. Add a leakage test.
+
+## Stage 1 (days 3–4)
+- ⬜ Synthetic coverage checks: at least 1,000 replicates per core condition. The MC SE of 95% coverage at that size is ≈ .0069.
+- ⬜ First real panel. Measure winner reversals under the pre-declared W, and the proxy–gold gap.
+- **Pilot gate:** we need meaningful decision reversals under plausible W, plus nonzero avoidable regret at finite budget. If we don't get them, pivot the dataset before the confirmatory runs.
+
+## Stage 2 (days 5–9)
+- ⬜ Baselines: uniform human, PPI/PPI++, stratified Neyman, Active Testing, Active Statistical Inference, Zouhar inverse-rank/dynamic, the Ao robust extension, and generic robust/Pareto best-arm identification.
+- ⬜ Fix the budget and cost contract, including shared-reference vs output-specific audit units.
+
+## Stage 3 (days 10–16)
+- ⬜ D2: worst-vertex pair-gap variance, convex.
+- ⬜ D3: decision-boundary-aware allocation. Tune on dev only.
+- ⬜ Theory note: assumptions, proofs or counterexamples, written only after checking multi-objective best-arm identification and Ao EC.6.
+
+## Stage 4 (days 17–24)
+- ⬜ Frozen confirmatory runs on at least 3 settings across at least 2 NLP task families, covering robust and nominal objectives, multiple judges, cost frontiers, coverage and negative controls.
+
+## Stage 5 (days 25–32)
+- ⬜ Manuscript and reproducibility release.
+
+## Main gate (provisional; freeze in decision_log during the pilot)
+- At the primary budget, at least a 15% relative reduction in excess robust regret against the strongest objective-matched comparator. The paired CI must exclude 0.
+- No material degradation on singleton W.
+- The same direction on at least 2 independent settings.
+- Calibrated false-certification rate ≤ δ = .05.
+- `NOT_MET` if the gain appears only with extreme W, only against the uniform baseline, or only in synthetic data.
