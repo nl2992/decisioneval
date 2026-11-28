@@ -10,7 +10,7 @@ The full spec is in [docs/spec.md](docs/spec.md). Status: ✅ done · 🟡 in pr
   - `estimators/ppi`: the λ-residual estimator.
   - `certification`: Hoeffding rectangle bounds and the excess-regret certificate.
   - Unit tests cover all three.
-- ⬜ Finite-panel replay with gold hidden behind paid audits. Add a leakage test.
+- ✅ Finite-panel replay (`replay.py`): gold only via paid audits, every draw charged and logged, evaluator-RNG uniform final draws. Synthetic panels (`simulation.py`), D0 uniform PPI baseline (`allocation/uniform/policy.py`). Leakage tests (`tests/leakage/`) and an end-to-end unbiasedness/coverage check (`tests/integration/`). Not yet: WMT/PPE panel loaders (blocked on the declared bounded transform).
 
 ## Stage 1 (days 3–4)
 - ⬜ Synthetic coverage checks: at least 1,000 replicates per core condition. The MC SE of 95% coverage at that size is ≈ .0069.
