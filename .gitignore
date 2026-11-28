@@ -1,0 +1,17 @@
+# Large / third-party / restricted material stays local
+papers/pdf/
+external/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.env
+*.key
+artifacts/runs/*
+!artifacts/**/.gitkeep
+data/raw/*
+data/processed/*
+data/private_gold/*
+!data/**/.gitkeep
