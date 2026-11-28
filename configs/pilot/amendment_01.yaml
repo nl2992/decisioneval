@@ -1,0 +1,13 @@
+# Amendment 01 to declaration v1.0 (2026-11-28). See docs/decision_log.md.
+# Reason: wmt23 en-de has no gemba_esa-src, MetricX-24-Hybrid-QE-src or XCOMET-QE-src. These
+# files were listed by name only. Each role is filled by its WMT23 counterpart, picked by name
+# and role (reference-free; same family, earlier version). No gold was viewed and no proxy was
+# picked by agreement with gold.
+amends: "1.0"
+panels:
+  wmt:
+    proxy_overrides:
+      wmt23:
+        primary_llm_judge: GEMBA-MQM-src
+        primary_metric: MetricX-23-QE-src
+        secondary: [CometKiwi-XXL-src, XCOMET-QE-Ensemble-src]
