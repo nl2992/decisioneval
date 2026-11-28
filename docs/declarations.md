@@ -1,6 +1,6 @@
-# Pre-declaration: W, gold transforms, proxies (DRAFT)
+# Pre-declaration: W, gold transforms, proxies (v1.0, frozen)
 
-**Status: DRAFT, not frozen.** The machine-readable version is [configs/pilot/declarations.yaml](../configs/pilot/declarations.yaml), and the code is in `src/decisioneval/objectives/weights/sets.py` and `src/decisioneval/transforms.py`.
+**Status: frozen 2026-11-28 as v1.0.** The SHA256 of the YAML is in `decision_log.md`. Any change needs a new version and a log entry. The machine-readable version is [configs/pilot/declarations.yaml](../configs/pilot/declarations.yaml), and the code is in `src/decisioneval/objectives/weights/sets.py` and `src/decisioneval/transforms.py`.
 
 To freeze: after review, record the YAML's SHA256 in `decision_log.md`. This must happen **before** any WMT per-system or per-domain human mean is computed.
 
@@ -45,12 +45,16 @@ Pick these transforms on what they mean, not on the results they give. Sensitivi
 - **Clustering.** Documents are the clusters for the bootstrap.
 - **Audit unit and cost.** One audit unit is one (segment, system) human score at unit cost. There are no system costs (c_m = 0), because measured per-system costs don't exist.
 - **Budget.**
-  - Fractions: 1%, 2%, 5%, 10% and 20% of the panel's label count.
-  - **Primary budget: 5%.**
-  - Pilot: 5 labels per cell, charged to the budget.
-- **Tolerances.** δ = .05, ε = .01, tie tolerance = .005.
-- **Feasibility check (still to do before freezing).** At 5% on wmt24 en-de (17 × 486 ≈ 8,262 labels, so about 413 labels), a 5-label pilot across 68 cells uses 340 labels. That leaves almost nothing for the final stage. Two options:
-  - (a) lower the pilot to 2 per cell, or
-  - (b) make 10% the primary budget for the 17-system panel.
+  - Fractions: 1%, 2%, 5%, 10% and 20% of the panel's label count. **Primary budget: 5%.**
+  - **Pilot: 2 labels per cell**, charged to the budget. The pilot was originally 5 per cell. It was cut on 2026-11-28 because, at the 5% budget on wmt24 en-de, 5 per cell used 340 of the 413 labels.
+  - **Common budget range for AUC: 5–20%.** After the pilot, 1% leaves a negative balance on every primary panel and 2% leaves only 0.3–1.1 labels per cell. Those two budgets are reported only for pilot-free methods and are excluded from cross-method comparisons.
 
-  This depends only on counts, so it can be settled without looking at gold.
+  Final labels per cell after a 2-label pilot (counts only):
+
+  | panel | labels | 5% | 10% | 20% |
+  |---|---|---|---|---|
+  | wmt24 en-de (17 × 486, 68 cells) | 8,262 | 4.1 | 10.1 | 22.3 |
+  | wmt24 en-es (14 × 622, 56 cells) | 8,708 | 5.8 | 13.5 | 29.1 |
+  | wmt23 en-de (12 × 460, 48 cells) | 5,520 | 3.8 | 9.5 | 21.0 |
+
+  With about 4 labels per cell at 5%, λ estimated from a 2-label pilot will be noisy. lam_from_pilot falls back to λ = 0 when there is no proxy variance, and λ is clipped to [0, 1].
