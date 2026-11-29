@@ -77,3 +77,9 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Proxy-only beats every labelled arm in 2 of 6 settings.
   - Dev-λ from ja-zh hurts on en-es.
   - See notes/wmt_pilot.md.
+- 2026-11-29: **Pivot to an empirical finding** (user's decision after the failed pilot gate). The DBAA method claim is withdrawn; the track is DIAGNOSTIC_ONLY until the replication below is read.
+  - Replication declared in `configs/pilot/replication.yaml` (SHA256 `64e2f133ace6fa3caa3ef90764bd68834265c6a0864cdc4939a0c6617d9b5600`) with runner `scripts/run_replication.py`, committed before the full run.
+  - Block A: the 9 WMT24 ESA pairs × 2 proxies, primary W, λ leave-one-pair-out. Block B: the 3 MQM pilot panels under the secondary W (L1 ball r = .4, floor .05).
+  - Confirmatory claims: H1 (Zouhar r10 beats Neyman at 5%) and H1b (Zouhar r10 beats uniform PPI), each supported only if better on ≥ 7 of 9 ESA pairs with mean relative reduction ≥ 10%; Holm over the two sign tests. H2 (proxy-only), H3 (λ transfer) and H4 (DBAA-MR vs Zouhar) are descriptive.
+  - Before this commit, only ESA panel shapes (items, systems, strata, L1 vertex counts) had been looked at. A 2-replicate smoke run checked the code; its outputs were deleted unread.
+  - Caveat declared up front: ESA en-es shares source segments with the MQM en-es pilot panel, so it is not fully independent.
