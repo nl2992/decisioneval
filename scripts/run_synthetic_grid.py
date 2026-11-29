@@ -127,7 +127,7 @@ def run_condition(args):
                     if k.startswith("contrast"):
                         lo, hi = out["cert"][k][2:]
                         a["ccov"][k] += bool(((lo <= D_true + 1e-12) & (D_true <= hi + 1e-12)).all())
-                cert = out["status"] == "CERTIFIED"
+                cert = out.get("status") == "CERTIFIED"
                 a["cert"] += cert
                 a["false_cert"] += cert and (R["primary"][out["choice"]] - R["primary"].min() > cfg["epsilon"])
         for arm, a in acc.items():
