@@ -32,3 +32,9 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Empirical-Bernstein is documented as not adopted: at n ≤ ~100 per cell its variance-UCB penalty exceeds the trivial bound.
   - No WMT gold had been viewed.
 - 2026-11-28: Grid v3 declared in `configs/stress/synthetic_grid_v3.yaml` (SHA256 `99b5d9f4999b81314712b9ae4f4e9c0fa4a5e69a0f21529d1164936230ddcffc`) before the full run. It is v2 plus all three certificates, the ε sensitivity values, and 4 dominance-sweep controls (gap ∈ {0.5, 1, 2, 4}). A 20-replicate smoke run on 2 conditions was used only to check the code and was discarded.
+- 2026-11-28: Grid v3 ran as `synth-20261128-99b5d9f4` (213 s, clean commit `39457f7`).
+  - The contrast certificate is valid: coverage ≥ .993, 0 false certificates at every ε.
+  - Its median excess bound is 0.56× the rectangle's.
+  - At 20%, clear winners now certify at ε = .01 (.92 at gap 2, 1.00 at gap 4, vs 0 and .03 for rectangles).
+  - Near ties stay UNRESOLVED; analytically, that would need ~10⁵ labels per cell.
+  - **The certificate will be presented as clear-winner detection.**

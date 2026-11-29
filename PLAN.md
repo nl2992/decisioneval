@@ -15,7 +15,8 @@ The full spec is in [docs/spec.md](docs/spec.md). Status: ✅ done · 🟡 in pr
 
 ## Stage 1 (days 3–4)
 - ✅ Synthetic coverage grid (`synth-20261128-ecc523b0`): coverage ≥ .991 everywhere and PPI unbiased, but the certificate never fires at ε = .01, and D0 PPI with a pilot-fitted λ does not beat human-only at 5%. See notes/stage1_synthetic.md.
-- ✅ Amendment 02 + grid v2 (`synth-20261128-3e9aef5f`): with λ fitted on a dev panel, PPI MSE is about .87× human-only for informative proxies and never worse than human-only. It is now the primary PPI baseline. Still open: a sharper certificate bound (empirical-Bernstein or gap-specific).
+- ✅ Amendment 02 + grid v2 (`synth-20261128-3e9aef5f`): with λ fitted on a dev panel, PPI MSE is about .87× human-only for informative proxies and never worse than human-only. It is now the primary PPI baseline. Certificate addressed by amendment 03.
+- ✅ Amendment 03 + grid v3 (`synth-20261128-99b5d9f4`): the pair × vertex contrast certificate gives 0.56× the rectangle bound and certifies clear winners at ε = .01 (.92–1.00 at 20%). Near ties cannot certify at feasible n (analytic). See notes §5.
 - ✅ Figure 1 overview schematic and the grid MSE figure (`figures/`, STYLE.md conventions).
 - ⬜ First real panel. Measure winner reversals under the pre-declared W, and the proxy–gold gap.
 - **Pilot gate:** we need meaningful decision reversals under plausible W, plus nonzero avoidable regret at finite budget. If we don't get them, pivot the dataset before the confirmatory runs.
