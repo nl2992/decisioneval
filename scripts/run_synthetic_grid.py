@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from decisioneval.allocation.robust.dbaa import dbaa
 from decisioneval.allocation.uniform.policy import uniform_ppi
 from decisioneval.estimators.ppi.residual import lam_within_cell
 from decisioneval.objectives.regret.exact import regret_vertices
@@ -80,6 +81,8 @@ def run_condition(args):
         cell = dp.strata[:, None] * dp.Y.shape[1] + np.arange(dp.Y.shape[1])[None, :]
         dev["lam"], dev["r"] = lam_within_cell(dp.F, dp.Y, cell)
         arm_kw["ppi_devlam"] = {"use_proxy": True, "lam": dev["lam"]}
+        for arm, rule in (("dbaa_d3", "decision"), ("dbaa_d2", "all_pairs")):
+            arm_kw[arm] = {"lam": dev["lam"], "rule": rule, **cfg.get("dbaa", {})}
     certs = cfg.get("certificates", ["rectangle"])
     eps_all = [cfg["epsilon"]] + cfg.get("epsilon_sensitivity", [])
     U_true = Vs["primary"] @ mu
@@ -92,10 +95,15 @@ def run_condition(args):
         for s in range(reps):
             for arm in labelled:
                 view = Replay(panel, budget=budget, seed=10**6 * idx + s, keep_ledger=False).view
-                out = uniform_ppi(view, Vs["primary"], pilot_per_cell=cfg["pilot_per_cell"], delta=cfg["delta"],
-                                  eps=cfg["epsilon"], seed=s, certificate=certs[0], **arm_kw[arm])
+                if arm.startswith("dbaa"):
+                    out = dbaa(view, Vs["primary"], delta=cfg["delta"], eps=cfg["epsilon"], seed=s, **arm_kw[arm])
+                    out["cert"] = {"contrast_y": (out["status"], out["excess_bound"], out["Dlo"], out["Dhi"])}
+                    out["empty"] = np.array([out["empty_contrast"]])
+                else:
+                    out = uniform_ppi(view, Vs["primary"], pilot_per_cell=cfg["pilot_per_cell"], delta=cfg["delta"],
+                                      eps=cfg["epsilon"], seed=s, certificate=certs[0], **arm_kw[arm])
                 a = acc[arm]
-                a["cov"] += bool(((out["L"] <= mu) & (mu <= out["U"])).all())
+                a["cov"] += bool(((out["L"] <= mu) & (mu <= out["U"])).all()) if "L" in out else 0
                 a["empty"] += bool(out["empty"].any())
                 a["err"].append(out["mu_hat"] - mu)
                 mh = np.clip(out["mu_hat"], 0, 1)
@@ -103,6 +111,8 @@ def run_condition(args):
                     ch = int(np.argmin(regret_vertices(mh, V)))
                     a["excess"][w].append(R[w][ch] - R[w].min())
                 for k in certs:
+                    if k not in out["cert"]:
+                        continue
                     a["cb"][k].append(out["cert"][k][1])
                     if k.startswith("contrast"):
                         lo, hi = out["cert"][k][2:]
@@ -115,6 +125,8 @@ def run_condition(args):
             extra = {}
             if "certificates" in cfg:
                 for k in certs:
+                    if not a["cb"][k]:
+                        continue
                     cb = np.array(a["cb"][k])
                     extra[f"{k}_median_bound"] = float(np.median(cb))
                     if k.startswith("contrast"):
@@ -122,12 +134,16 @@ def run_condition(args):
                     for e in eps_all:
                         extra[f"{k}_cert_eps{e:g}"] = float(np.mean(cb <= e))
                         extra[f"{k}_false_cert_eps{e:g}"] = float(np.mean((cb <= e) & (ex > e)))
+            if "ppi_devlam" in acc and arm != "ppi_devlam":        # paired by replay seed
+                dd = ex - np.array(acc["ppi_devlam"]["excess"]["primary"])
+                extra["excess_diff_vs_devlam"] = float(dd.mean())
+                extra["excess_diff_vs_devlam_se"] = float(dd.std(ddof=1) / np.sqrt(reps))
             E = np.array(a["err"])
             se = E.std(axis=0, ddof=1) / np.sqrt(reps)
             z = np.abs(E.mean(axis=0)) / np.where(se > 0, se, np.inf)
             rows.append({**{k: v for k, v in cond.items()}, "budget": b, "arm": arm, "replicates": reps,
                          "labels": int(budget),
-                         "simultaneous_coverage": a["cov"] / reps, "certification_rate": a["cert"] / reps,
+                         "simultaneous_coverage": a["cov"] / reps if not arm.startswith("dbaa") else None, "certification_rate": a["cert"] / reps,
                          "false_certificate_rate": a["false_cert"] / reps, "empty_interval_rate": a["empty"] / reps,
                          "excess_regret_primary": float(np.mean(a["excess"]["primary"])),
                          "excess_regret_singleton": float(np.mean(a["excess"]["singleton"])),
