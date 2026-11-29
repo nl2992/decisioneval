@@ -97,3 +97,8 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Together these starve the en-cs winner (2 of 428 labels). Covering every cell in round 1 cuts Zouhar's en-cs excess regret from .0395 to .0127 (200 replays).
   - The "en-cs failure mode" finding is withdrawn. The declared H1/H1b verdicts stand as recorded. The pilot's NOT_MET for DBAA-MR is, if anything, conservative.
   - Proposed: amendment 04 (cover-all round 1 plus random tie-breaks), then declared reruns of the pilot, the replication and grids v5/v6. Not yet declared; awaiting the user.
+- 2026-11-29: **Fairness audit** (docs/fairness_audit.md), requested by the user. No asymmetry weakens DBAA.
+  - Five favour DBAA: comparator round-1 empty cells; fixed tie-breaks; more dev tuning, including a first-round knob only MR had; Ao-style challenger on Y-only bounds; uniform baselines leaving up to 13% of the budget unspent.
+  - Three favour the comparators.
+  - Grids v4 and v6 DBAA wins are suspect. The pilot NOT_MET stands.
+  - The comparator fix in progress is paused; an expanded amendment 04 is proposed, pending the user.
