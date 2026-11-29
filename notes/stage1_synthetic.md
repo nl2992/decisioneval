@@ -222,3 +222,17 @@ The grid seeds were never used in development.
 - At the declared primary budget of 5%, D3 cuts excess regret by **10.3%** relative to the strongest comparator built so far, with no condition significantly worse.
 - That is below the 15% aim stated for the real-panel gate. At 20% it is 26%.
 - This is **not** a gate result: the gate needs real panels, independent settings, and the Ao-style, Neyman and active-testing comparators, none of which have been run yet.
+
+## 8. Comparator development (dev panels only, not results)
+
+These used the same dev panels, replicate count and protocol as DBAA (§6). The table shows the relative reduction in mean excess regret vs uniform dev-λ PPI (positive = better than uniform). The settings marked "frozen" have the best average over both budgets.
+
+| comparator | settings tried: 5% / 20% | frozen |
+|---|---|---|
+| neyman | stage1 .3: −2.9% / −7.0%; **stage1 .5: −2.7% / +5.0%** | stage1 .5 |
+| neyman_w | identical to neyman: the W hull around a uniform nominal gives every domain the same worst-case weight | dropped |
+| asi | **τ .2: −1.0% / +9.3%**; τ .5: −3.9% / +9.6%; τ .8: −2.1% / +6.1% | τ .2 |
+| zouhar (1/rank^k, ranked by minimax regret) | **k 1: +20.7% / +30.8%**; k 2: +2.6% / +17.9%; k .5: +15.2% / +25.9% | k 1 |
+| ao_lucb (10 rounds unless stated) | e .1: −13.9% / +11.9%; e .2: −13.0% / +25.5%; **e .4: −14.3% / +29.4%**; e .2 r5: −22.5% / +17.0%; e .2 r20: +4.0% / +16.8% | e .4, r10 |
+
+**Warning, recorded before the grid run.** On dev panels the regret-ranked Zouhar adaptation beats DBAA-D3 (+20.7% vs +13.4% at 5%; +30.8% vs +26.8% at 20%). The held-out grid v5 decides.
