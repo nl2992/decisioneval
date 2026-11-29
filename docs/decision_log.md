@@ -17,3 +17,12 @@ Each entry is dated. Record a threshold **before** the run it governs.
 
   wmt24 panels are unchanged. `decisioneval.declaration.load_declaration()` checks both hashes and raises on mismatch.
 - 2026-11-28: Synthetic coverage grid declared in `configs/stress/synthetic_grid.yaml` (SHA256 `ecc523b033d61f531a1d0372c65371281d763eaf0d7633432badb2dd5dbede85`) before the full run. Design: 60 main conditions + 4 controls (corrected from "120"; see notes/stage1_synthetic.md), each at 2 budgets, 1,000 replicates, one fixed panel per condition. It uses the declared pilot of 2 per cell, δ = .05 and ε = .01.
+- 2026-11-28: **Amendment 02** (`configs/pilot/amendment_02.yaml`, SHA256 `356b906e4bd68de753372738d4b0647c1bc0d7593131ca516bfa793edc941dda`), approved by the user after run `synth-20261128-ecc523b0`. The primary PPI baseline now takes λ from a disjoint development panel (spec §6.1): no pilot, and the whole budget goes to final draws. λ is a single within-cell pooled scalar per panel and proxy, clipped to [0, 1]. Pilot-λ D0 stays as a secondary arm.
+  - Dev panels:
+    - wmt24 ja-zh MQM, for wmt24 en-de and en-es;
+    - wmt23 zh-en MQM, for wmt23 en-de;
+    - leave-one-pair-out across the 9 wmt24 ESA pairs.
+  - ja-zh and zh-en are now **dev-only and will never be evaluated**. Only λ, the within-cell r and n are reported from them.
+  - PPE keeps the pilot λ.
+  - No WMT gold had been viewed when this was written.
+- 2026-11-28: Synthetic grid v2 declared in `configs/stress/synthetic_grid_v2.yaml` (SHA256 `3e9aef5fefaab5666948ddf70471d261a229d8faeac4324cf53daeaae7602aa1`) before the full run. It is identical to v1 plus the arm `ppi_devlam`, whose λ comes from a fresh draw of the same condition (seed 500000 + condition index). A 20-replicate smoke run on 3 conditions was used only to check the code and was discarded.

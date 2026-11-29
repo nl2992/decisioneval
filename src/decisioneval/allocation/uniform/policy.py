@@ -13,17 +13,26 @@ from decisioneval.objectives.regret.exact import regret_vertices
 
 
 def uniform_ppi(view, V: np.ndarray, *, pilot_per_cell: int = 5, delta: float = 0.05, eps: float = 0.01,
-                use_proxy: bool = True, seed: int = 0) -> dict:
+                use_proxy: bool = True, seed: int = 0, lam=None) -> dict:
     """Run the D0 baseline.
 
     use_proxy=False forces lam = 0, giving the human-only baseline. Pilot labels are charged
     to the budget, but only the final draws enter the estimate. This keeps the final sample
     independent of lam, conditional on the pilot.
+
+    lam (a scalar or a G x K array, fixed in advance, e.g. from a dev panel; amendment 02)
+    skips the pilot, so the whole budget goes to final draws.
     """
     rng = np.random.default_rng(seed)
     G, K = view.G, view.K
-    lam = np.zeros((G, K))
-    if use_proxy and pilot_per_cell > 0:
+    fixed = lam is not None
+    if fixed:
+        if not use_proxy:
+            raise ValueError("lam given with use_proxy=False")
+        lam = np.clip(np.broadcast_to(np.asarray(lam, float), (G, K)).copy(), 0.0, 1.0)
+    else:
+        lam = np.zeros((G, K))
+    if use_proxy and not fixed and pilot_per_cell > 0:
         for g in range(G):
             for m in range(K):
                 pool = view.cell_items[(g, m)]

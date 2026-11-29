@@ -1,6 +1,6 @@
 """Stage 1 synthetic coverage grid. It runs configs/stress/synthetic_grid.yaml in parallel.
 
-Usage: uv run python -I scripts/run_synthetic_grid.py [--replicates N] [--workers W] [--limit C]
+Usage: uv run python -I scripts/run_synthetic_grid.py [--config PATH] [--replicates N] [--workers W] [--limit C]
 
 Outputs (the run ID is synth-<date>-<config hash>):
   artifacts/runs/<run_id>/manifest.json   config hash, git commit, seeds, timing (gitignored)
@@ -23,6 +23,7 @@ import pandas as pd
 import yaml
 
 from decisioneval.allocation.uniform.policy import uniform_ppi
+from decisioneval.estimators.ppi.residual import lam_within_cell
 from decisioneval.objectives.regret.exact import regret_vertices
 from decisioneval.objectives.weights.sets import emphasis_hull
 from decisioneval.replay import Replay
@@ -66,16 +67,24 @@ def run_condition(args):
     Vs = {"primary": emphasis_hull(np.ones(G) / G, cfg["W"]["primary"]["rho"]), "singleton": np.ones((1, G)) / G}
     R = {w: regret_vertices(mu, V) for w, V in Vs.items()}
     F_mean = np.stack([panel.F[panel.strata == g].mean(axis=0) for g in range(G)])
+    labelled = [a for a in cfg["arms"] if a != "proxy_only"]
+    arm_kw = {"ppi_uniform": {"use_proxy": True}, "human_uniform": {"use_proxy": False}}
+    dev = {}
+    if "ppi_devlam" in labelled:      # amendment 02: lam from a fresh, disjoint dev panel
+        dp = make_panel(cond, cfg, seed=500000 + idx)
+        cell = dp.strata[:, None] * dp.Y.shape[1] + np.arange(dp.Y.shape[1])[None, :]
+        dev["lam"], dev["r"] = lam_within_cell(dp.F, dp.Y, cell)
+        arm_kw["ppi_devlam"] = {"use_proxy": True, "lam": dev["lam"]}
     rows = []
     for b in cfg["budgets"]:
         budget = b * panel.Y.size
         acc = {arm: {"cov": 0, "cert": 0, "false_cert": 0, "empty": 0, "err": [], "excess": {w: [] for w in Vs}}
-               for arm in ("ppi_uniform", "human_uniform")}
+               for arm in labelled}
         for s in range(reps):
-            for arm, use in (("ppi_uniform", True), ("human_uniform", False)):
+            for arm in labelled:
                 view = Replay(panel, budget=budget, seed=10**6 * idx + s, keep_ledger=False).view
                 out = uniform_ppi(view, Vs["primary"], pilot_per_cell=cfg["pilot_per_cell"], delta=cfg["delta"],
-                                  eps=cfg["epsilon"], use_proxy=use, seed=s)
+                                  eps=cfg["epsilon"], seed=s, **arm_kw[arm])
                 a = acc[arm]
                 a["cov"] += bool(((out["L"] <= mu) & (mu <= out["U"])).all())
                 a["empty"] += bool(out["empty"].any())
@@ -101,7 +110,9 @@ def run_condition(args):
                          "mse": float((E ** 2).mean()), "max_abs_bias_z": float(z.max()),
                          "mean_bias_z2": float((z[np.isfinite(z)] ** 2).mean()),   # ~1 if unbiased in every cell
                          "max_abs_bias_z_null95": float(np.sqrt(2 * np.log(2 * z.size / 0.05))),  # rough null bound
-                         "oracle_regret_primary": float(R["primary"].min())})
+                         "oracle_regret_primary": float(R["primary"].min()),
+                         "dev_lam": dev.get("lam") if arm == "ppi_devlam" else None,
+                         "dev_r": dev.get("r") if arm == "ppi_devlam" else None})
         ch_p = int(np.argmin(regret_vertices(F_mean, Vs["primary"])))
         ch_s = int(np.argmin(regret_vertices(F_mean, Vs["singleton"])))
         rows.append({**cond, "budget": b, "arm": "proxy_only", "replicates": 1, "labels": 0,
@@ -115,11 +126,13 @@ def run_condition(args):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=str(CFG))
     ap.add_argument("--replicates", type=int)
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--limit", type=int, help="run only the first C conditions (smoke)")
     a = ap.parse_args()
-    raw = CFG.read_bytes()
+    cfg_path = Path(a.config).resolve()
+    raw = cfg_path.read_bytes()
     cfg = yaml.safe_load(raw)
     reps = a.replicates or cfg["replicates"]
     h = hashlib.sha256(raw).hexdigest()
@@ -136,9 +149,9 @@ def main():
     (ROOT / "artifacts" / "tables").mkdir(parents=True, exist_ok=True)
     df.to_csv(ROOT / "artifacts" / "tables" / f"{run_id}.csv", index=False)
     (out_dir / "manifest.json").write_text(json.dumps({
-        "run_id": run_id, "config": str(CFG.relative_to(ROOT)), "config_sha256": h, "git_commit": commit,
+        "run_id": run_id, "config": str(cfg_path.relative_to(ROOT)), "config_sha256": h, "git_commit": commit,
         "git_dirty": dirty, "replicates": reps, "conditions": len(conds), "workers": a.workers,
-        "seeds": "panel seed = 1000 + condition index; replay seed = 1e6 * idx + rep; policy seed = rep",
+        "seeds": "panel seed = 1000 + condition index; replay seed = 1e6 * idx + rep; policy seed = rep; dev panel seed = 500000 + idx",
         "seconds": round(time.time() - t0, 1)}, indent=1))
     print(run_id, f"{len(conds)} conditions, {time.time() - t0:.0f}s")
 
