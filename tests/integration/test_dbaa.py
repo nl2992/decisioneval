@@ -55,3 +55,23 @@ def test_dominant_system_settles_and_is_chosen():
     panel = synthetic_panel(K=4, G=3, n_per_group=400, seed=1, dominant_gap=4.0)
     out = dbaa(Replay(panel, budget=0.5 * panel.Y.size, seed=0).view, np.eye(3), lam=0.8, eps=0.0)
     assert out["choice"] == 0 and out["status"] == "CERTIFIED"
+
+
+def test_dbaa_mr_budget_rounds_and_focus():
+    from decisioneval.allocation.robust.dbaa import dbaa_mr
+    panel = synthetic_panel(K=8, G=4, n_per_group=300, seed=3, dominant_gap=0.0)
+    V = emphasis_hull(np.ones(4) / 4, 0.5)
+    rep = Replay(panel, budget=0.2 * panel.Y.size, seed=0)
+    out = dbaa_mr(rep.view, V, lam=0.8, rounds=10, explore=0.1)
+    assert out["spent"] == 0.2 * panel.Y.size == out["n"].sum()
+    assert {r.stage for r in rep.view.ledger} == {f"round{i}" for i in range(1, 11)}
+    assert out["n"].min() >= 1                                       # exploration keeps every cell alive
+    per_sys = np.sort(out["n"].sum(0))
+    assert per_sys[-1] > 2 * per_sys[0]                               # budget is refocused on contenders
+
+
+def test_dbaa_mr_settled_decision_spreads_uniformly():
+    from decisioneval.allocation.robust.dbaa import d3_matrix
+    mu = np.array([[0.9, 0.1, 0.1], [0.9, 0.1, 0.1]])
+    A = d3_matrix(mu, np.full((2, 3), 0.05), np.full((2, 3), 500), np.eye(2), z_screen=1.0, tau=0.02)
+    assert A.shape[0] == 0
