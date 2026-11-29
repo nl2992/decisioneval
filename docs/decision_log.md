@@ -59,3 +59,9 @@ Each entry is dated. Record a threshold **before** the run it governs.
 - 2026-11-28: **DBAA-MR redesign** (`dbaa_mr` in `allocation/robust/dbaa.py`), developed on dev panels only (notes §10).
   - Zouhar was re-tuned to 20 rounds for fairness.
   - Grid v6 declared in `configs/stress/synthetic_grid_v6.yaml` (SHA256 `3cc888b31d2d47f467c3a1c8e44babee684d97f902180533b739a9af2196ae9c`) before the run: MR vs uniform, two-stage D3, Zouhar r20, Ao-style and human-only, on the same held-out seeds.
+- 2026-11-29: Grid v6 ran as `synth-20261128-3cc888b3` (3,700 s, clean commit `7fa9f04`).
+  - **DBAA-MR is the best arm at both budgets.**
+  - At 5%: −22.4% vs uniform, and +4.8% (−.0011 ± .0004) better than the best Zouhar setting.
+  - At 20%: −49.1% vs uniform, and +28% better than the best comparator.
+  - Synthetic gate analogue: NOT_MET at 5% (needs 15%), met at 20%.
+  - Re-tuned Zouhar r20 did not beat r10 on held-out seeds, so MR is compared to the better of the two.
