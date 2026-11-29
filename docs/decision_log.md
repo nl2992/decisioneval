@@ -38,3 +38,7 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - At 20%, clear winners now certify at ε = .01 (.92 at gap 2, 1.00 at gap 4, vs 0 and .03 for rectangles).
   - Near ties stay UNRESOLVED; analytically, that would need ~10⁵ labels per cell.
   - **The certificate will be presented as clear-winner detection.**
+- 2026-11-28: **DBAA (D3) built** in `allocation/robust/dbaa.py`: two-stage design, near-active regret-contrast targeting, convex minimax allocation via its dual, and a stage-split valid certificate. D2 is the ablation.
+  - Hyperparameters were tuned on development panels only (notes §6) and frozen in `configs/stress/synthetic_grid_v4.yaml` (SHA256 `b8b70f19e2d1fec7686ec6533d815a4d3dd0b4501dea15a5afd717903e4d9a1d`), declared before the full run.
+  - Primary synthetic comparison: mean excess regret (primary W) at 5%, D3 vs uniform dev-λ PPI, over the 60 main conditions.
+  - The sweep tried 9 settings, so the dev numbers are optimistic. The grid uses unseen seeds.

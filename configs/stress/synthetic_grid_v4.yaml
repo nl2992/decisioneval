@@ -1,0 +1,62 @@
+# Stage 1 synthetic grid v4: DBAA vs uniform dev-lambda PPI. Declared before running; see
+# docs/decision_log.md. Same panels, seeds, W, budgets and controls as synthetic_grid_v3.yaml.
+# DBAA hyperparameters were tuned ONLY on development panels (seeds 3-6, dev-lambda seeds +7777,
+# 150 replicates; notes/stage1_synthetic.md §6), disjoint from these grid seeds (1000 + index).
+# Finite-panel replay: one fixed panel per condition, then `replicates` independent audit seeds
+# on that panel. Coverage and false certification are conditional on the panel, matching the
+# finite-population target.
+replicates: 1000
+pilot_per_cell: 2
+delta: 0.05
+epsilon: 0.01
+budgets: [0.05, 0.20]
+W:
+  nominal: uniform
+  primary: {type: emphasis_hull, rho: 0.5}
+  control: {type: singleton}
+main:                       # full factorial
+  K: [5, 10, 20]
+  G: [4, 8]
+  n_per_group: [200, 1000]
+  proxy:
+    unbiased:      {proxy: logit, proxy_noise: 0.5}
+    arm_biased:    {proxy: logit, proxy_noise: 0.5, arm_bias: normal_sd_0.5}
+    group_biased:  {proxy: logit, proxy_noise: 0.5, group_bias: normal_sd_0.5}
+    perfect:       {proxy: perfect}
+    uninformative: {proxy: uninformative}
+controls:                   # negative controls at K=10, G=4, n=500
+  near_tied: {ability_scale: 0.05}
+  dominant:  {dominant_gap: 2.0}
+  control_proxies: [unbiased, arm_biased]
+  dominance_sweep:          # cost-to-certificate controls: K=10, G=4, n=500, unbiased proxy
+    dominant_gap: [0.5, 1.0, 2.0, 4.0]
+dev_lambda:                 # synthetic analogue of a disjoint language pair
+  dev_panel: same_condition_fresh_draw   # same K, G, n, proxy spec; new abilities, items and biases
+  dev_seed: 500000 + condition_index
+  estimator: within_cell_pooled
+certificates: [contrast_y]   # amendment 03 primary; DBAA uses the stage-split version (delta/2 + delta/2)
+epsilon_sensitivity: [0.02, 0.05, 0.10]
+dbaa:                       # frozen from the dev sweep
+  stage1_frac: 0.5
+  z_screen: 1.0
+  floor_frac: 0.25
+  tau: 0.02
+  var_floor: 0.01
+  shrink: 5.0
+arms: [ppi_devlam, dbaa_d3, dbaa_d2, human_uniform, proxy_only]
+primary_comparison:         # spec §11 gate is for real panels; this is the synthetic analogue
+  metric: excess_regret_primary
+  budget: 0.05
+  treatment: dbaa_d3
+  comparator: ppi_devlam    # strongest objective-matched comparator available so far
+  aggregate: mean over the 60 main conditions of the per-condition mean (paired by replay seed)
+  report: [relative_reduction, paired_condition_wins, per_condition_paired_diff_and_se]
+metrics:
+  - simultaneous_coverage       # P(all cell intervals cover mu); target >= 1 - delta
+  - contrast_coverage           # P(all pair x vertex intervals cover D), per contrast certificate
+  - false_certificate_rate      # P(CERTIFIED and excess > epsilon); target <= delta
+  - certification_rate
+  - excess_regret_mean          # primary W and singleton W
+  - max_abs_bias_z              # max over cells of |mean(mu_hat - mu)| / MC se; ~N(0,1) per cell under unbiasedness
+  - mse_ratio_ppi_over_human
+  - empty_interval_rate

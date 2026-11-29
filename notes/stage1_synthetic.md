@@ -151,3 +151,23 @@ The grid is v2 plus three certificates computed on the same audits and 4 dominan
 **Possible future sharpening, not declared:**
 - A without-replacement (Serfling) bound would shrink to 0 at census on finite panels, but needs without-replacement draws.
 - Bounds tied to the adaptive allocation itself.
+
+## 6. DBAA development (dev panels only, not results)
+
+These are hyperparameter choices for `allocation/robust/dbaa.py`, made on **development panels**: seeds 3–6, with dev-λ panels at seed + 7777. The conditions were K/G/n ∈ {(5, 4, 1000), (10, 4, 1000), (10, 8, 200), (20, 4, 200)} with an arm-biased proxy, 150 replicates each. They are disjoint from all grid seeds (1000 + index). The table shows mean excess regret relative to uniform dev-λ PPI (negative = DBAA better).
+
+| setting (others at default) | 5% | 20% |
+|---|---|---|
+| first version: plausibility from stage-1 Hoeffding, 1/D² on all plausible pairs | worse on 2 of 3 quick checks | worse/mixed |
+| near-active regret contrasts, default (stage1 .3, z 2, floor .25, τ .02) | −6.4% | −12.1% |
+| stage1_frac .2 / .5 | +4.5% / −8.9% | −9.9% / −18.5% |
+| floor_frac .1 / .5 | −5.1% / −4.3% | −10.0% / −8.5% |
+| z_screen 1 / 3 | −6.1% / −0.2% | −19.8% / −7.0% |
+| τ .05 / .005 | −7.1% / −7.0% | −13.7% / −9.0% |
+| **frozen: stage1 .5, z 1** | **−13.4%** (wins 81% of dev conditions) | **−26.8%** (wins 100%) |
+| D2 ablation (all pairs, unweighted), defaults | ≈ 0 to +5% | ≈ −3% to +14% |
+
+Lessons:
+- The first design screened plausibility with stage-1 Hoeffding bounds. At stage-1 sizes these exclude nobody, so labels went to near-ties between non-contenders.
+- What matters for minimax regret is the few near-active contrasts that set each contender's R(m), weighted by how close the contenders are. D2 shows that variance targeting alone does not help.
+- The two-stage certificate intersects stage-1 and stage-2 bounds at δ/2 each. It is valid but less powerful than uniform's single bound on all draws (unit test: a dominant system certifies at 50% but not 30% of the budget).
