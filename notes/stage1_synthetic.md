@@ -96,3 +96,58 @@ This is the v1 grid plus a new arm, `ppi_devlam`. It has no pilot, so the whole 
 **Still open:** the certificate fires 0 times in every arm. A 13% variance cut does not move rectangle half-widths anywhere near ε = .01, so the certificate issue (finding 1) is unchanged and needs a sharper bound.
 
 **Takeaway:** the amended PPI baseline now behaves as a fair, strong baseline. It is never worse than human-only, and it is 13% better in MSE when the proxy carries signal. That makes it the right comparator for the adaptive method.
+
+## 5. Grid v3: sharper certificate (amendment 03)
+
+**Run ID:** `synth-20261128-99b5d9f4`
+**Config:** `configs/stress/synthetic_grid_v3.yaml`, SHA256 `99b5d9f4…`, committed in `39457f7` before the run
+**Figure:** `figures/out/fig_certificate.pdf`
+
+The grid is v2 plus three certificates computed on the same audits and 4 dominance-sweep controls. The arms shared with v2 reproduce v2 exactly (512 rows, max |ΔMSE| = 0).
+
+**The new bound (`contrast_y`, now primary)**
+- It bounds each pair × vertex gap D_jm(v) = Σ_g v_g(μ_gj − μ_gm) directly, with one Hoeffding inequality on the weighted sum.
+- The union runs over K(K−1)/2·|V| contrasts.
+- It uses plain final-draw Y means (range 1).
+
+**Why it is tighter:**
+- Weights add in quadrature: sqrt(Σ v_g²) instead of Σ v_g.
+- The two systems combine as √2, not 2.
+- Range 1 replaces 1 + λ. Hoeffding ignores variance, so the PPI residual range only widens the bound.
+
+**Validity (all arms, all 68 conditions × 2 budgets):**
+- Contrast coverage is at least .993 (`contrast_y`) and .995 (`contrast_ppi`); cell coverage is at least .991.
+- There are **0 false certificates at every ε ∈ {.01, .02, .05, .10}** for all three certificates.
+
+**Sharpness:**
+- Median excess bound, `contrast_y` relative to rectangles, over main conditions: **0.56×** (range .25–.95).
+- Main-grid medians:
+
+  | budget | human-only, rectangle | human-only, contrast_y | dev-λ PPI, rectangle | dev-λ PPI, contrast_y |
+  |---|---|---|---|---|
+  | 5% | .83 | .57 | .97 | .57 |
+  | 20% | .55 | .32 | .68 | .32 |
+
+- `contrast_ppi`, the same contrast bound on PPI residuals, sits in between.
+
+**When it certifies** (dominance sweep, K = 10, G = 4, dev-λ arm), P(certified at ε = .01):
+
+| gap (logit) | 0.5 | 1 | 2 | 4 |
+|---|---|---|---|---|
+| rectangle, 20% | 0 | 0 | 0 | .03 |
+| contrast_y, 20% | 0 | 0 | **.92** | **1.00** |
+| contrast_y, 5% | 0 | 0 | 0 | .01 |
+
+- At gaps 0.5 and 1 the "dominant" system is not dominant in every domain (oracle regret ≈ .05). Nothing certifies there, which is correct.
+- In the declared `dominant` control (gap 2, a different seed), `contrast_y` certifies .057 (unbiased proxy) and .029 (arm-biased) at 20%. The rectangle certifies 0 in both.
+
+**What the certificate can and cannot do (analytic):**
+- It fires through the **zero-bound route**: m̂ beats every rival at every W vertex by more than the half-width, so R_hi(m̂) = 0 and the bound is ≤ 0 for any ε.
+- Near ties, the excess bound is roughly 2·hw = 2c/√n. For K = 10, G = 4 and the ρ = .5 hull, c ≈ 2.0. Getting 2·hw ≤ ε needs about **1,600 labels per cell at ε = .10, 6,400 at .05 and 160,000 at .01**.
+- WMT cells hold about 120 items. So near ties will be `UNRESOLVED` at any budget. That is the honest output, and the paper should present the certificate as clear-winner detection, not as near-tie resolution.
+
+**Not adopted: empirical-Bernstein.** Its variance-UCB penalty exceeds the trivial bound at n ≤ ~100 (amendment 03).
+
+**Possible future sharpening, not declared:**
+- A without-replacement (Serfling) bound would shrink to 0 at census on finite panels, but needs without-replacement draws.
+- Bounds tied to the adaptive allocation itself.
