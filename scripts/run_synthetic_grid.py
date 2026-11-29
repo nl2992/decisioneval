@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from decisioneval.allocation import baselines
 from decisioneval.allocation.robust.dbaa import dbaa
 from decisioneval.allocation.uniform.policy import uniform_ppi
 from decisioneval.estimators.ppi.residual import lam_within_cell
@@ -83,6 +84,11 @@ def run_condition(args):
         arm_kw["ppi_devlam"] = {"use_proxy": True, "lam": dev["lam"]}
         for arm, rule in (("dbaa_d3", "decision"), ("dbaa_d2", "all_pairs")):
             arm_kw[arm] = {"lam": dev["lam"], "rule": rule, **cfg.get("dbaa", {})}
+        for arm, spec in cfg.get("comparators", {}).items():
+            arm_kw[arm] = {"lam": dev["lam"], **{k: v for k, v in spec.items() if k != "fn"}}
+            if arm == "oracle_neyman":     # evaluator-side diagnostic: true residual s.d. per cell
+                Z = panel.Y - dev["lam"] * panel.F
+                arm_kw[arm]["sigma_true"] = np.stack([Z[panel.strata == g].std(axis=0) for g in range(G)])
     certs = cfg.get("certificates", ["rectangle"])
     eps_all = [cfg["epsilon"]] + cfg.get("epsilon_sensitivity", [])
     U_true = Vs["primary"] @ mu
@@ -95,7 +101,11 @@ def run_condition(args):
         for s in range(reps):
             for arm in labelled:
                 view = Replay(panel, budget=budget, seed=10**6 * idx + s, keep_ledger=False).view
-                if arm.startswith("dbaa"):
+                if arm in cfg.get("comparators", {}):
+                    fn = getattr(baselines, cfg["comparators"][arm]["fn"])
+                    out = fn(view, Vs["primary"], seed=s, **arm_kw[arm])
+                    out["cert"], out["empty"] = {}, np.array([False])
+                elif arm.startswith("dbaa"):
                     out = dbaa(view, Vs["primary"], delta=cfg["delta"], eps=cfg["epsilon"], seed=s, **arm_kw[arm])
                     out["cert"] = {"contrast_y": (out["status"], out["excess_bound"], out["Dlo"], out["Dhi"])}
                     out["empty"] = np.array([out["empty_contrast"]])

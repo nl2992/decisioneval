@@ -47,3 +47,7 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - D2 ablation ≈ 0.
   - Costs: higher MSE, and a weaker stage-split certificate.
   - Synthetic only; not a gate result.
+- 2026-11-28: Comparators implemented (`allocation/baselines.py`, `docs/comparators.md`): Neyman, ASI/active testing, Zouhar 1/rank, Ao-style LUCB (all adapted), and an oracle-Neyman diagnostic.
+  - Each comparator was tuned on the same dev panels as DBAA; notes §8.
+  - **Dev warning:** the regret-ranked Zouhar adaptation beats DBAA-D3 on dev.
+  - Grid v5 declared in `configs/stress/synthetic_grid_v5.yaml` (SHA256 `4d450db7045884fc576265c97b530dc74a27009bf0b092f7ea33db0f9943b636`) before the run.
