@@ -42,3 +42,8 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Hyperparameters were tuned on development panels only (notes §6) and frozen in `configs/stress/synthetic_grid_v4.yaml` (SHA256 `b8b70f19e2d1fec7686ec6533d815a4d3dd0b4501dea15a5afd717903e4d9a1d`), declared before the full run.
   - Primary synthetic comparison: mean excess regret (primary W) at 5%, D3 vs uniform dev-λ PPI, over the 60 main conditions.
   - The sweep tried 9 settings, so the dev numbers are optimistic. The grid uses unseen seeds.
+- 2026-11-28: Grid v4 ran as `synth-20261128-b8b70f19` (1,492 s, clean commit `9bac0e2`).
+  - **DBAA-D3 vs uniform dev-λ PPI:** −10.3% excess regret at 5% (paired −.0028 ± .0004) and −26.1% at 20%. It is significantly worse in 0 of 60 conditions per budget.
+  - D2 ablation ≈ 0.
+  - Costs: higher MSE, and a weaker stage-split certificate.
+  - Synthetic only; not a gate result.
