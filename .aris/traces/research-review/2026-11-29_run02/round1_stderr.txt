@@ -1,0 +1,4 @@
+2026-11-29T22:50:06.013806Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-11-29T22:50:15.863350Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: CreateProcessWithLogonW failed: 267\")" }
+2026-11-29T22:50:15.863766Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: CreateProcessWithLogonW failed: 267\")" }
+2026-11-29T22:50:15.863910Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: CreateProcessWithLogonW failed: 267\")" }
