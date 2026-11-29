@@ -71,3 +71,9 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - λ comes from the dev pairs (ja-zh, zh-en).
   - Gate and aggregate are stated in the config.
   - Before this commit, no per-system or per-domain gold means had been computed for any target panel.
+- 2026-11-29: WMT pilot ran as `wmt-pilot-20261129-d50eaaae` (591 s, clean commit `215453f`). **Gate NOT_MET.**
+  - At 5%, DBAA-MR is worse than the regret-ranked Zouhar rule on all 3 panels (−8% to −53%; CI excludes 0 on 2 panels).
+  - MR beats uniform PPI by 4–26% and is significantly best on WMT23 at 10% and 20%.
+  - Proxy-only beats every labelled arm in 2 of 6 settings.
+  - Dev-λ from ja-zh hurts on en-es.
+  - See notes/wmt_pilot.md.
