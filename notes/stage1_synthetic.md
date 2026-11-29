@@ -171,3 +171,54 @@ Lessons:
 - The first design screened plausibility with stage-1 Hoeffding bounds. At stage-1 sizes these exclude nobody, so labels went to near-ties between non-contenders.
 - What matters for minimax regret is the few near-active contrasts that set each contender's R(m), weighted by how close the contenders are. D2 shows that variance targeting alone does not help.
 - The two-stage certificate intersects stage-1 and stage-2 bounds at δ/2 each. It is valid but less powerful than uniform's single bound on all draws (unit test: a dominant system certifies at 50% but not 30% of the budget).
+
+## 7. Grid v4: DBAA vs uniform dev-λ PPI
+
+**Run ID:** `synth-20261128-b8b70f19`
+**Config:** `configs/stress/synthetic_grid_v4.yaml`, SHA256 `b8b70f19…`, committed in `9bac0e2` before the run
+**Runtime:** 1,492 s; 1,000 replicates per condition
+**Analysis:** `scripts/analyse_grid_v4.py`, as declared
+**Figure:** `figures/out/fig_dbaa_results.pdf`
+
+The grid seeds were never used in development.
+
+**Validity (all arms):**
+- Contrast coverage ≥ .995.
+- 0 false certificates at ε ∈ {.01, .05, .10}.
+- 0 empty contrast intervals.
+
+**Primary comparison** (declared): mean excess regret over the 60 main conditions, D3 vs uniform dev-λ PPI. Paired diff is the mean over conditions ± s.e. over conditions.
+
+| budget | uniform dev-λ | **DBAA-D3** | D2 ablation | human-only | D3 relative reduction | paired diff |
+|---|---|---|---|---|---|---|
+| **5%** | .0269 | **.0242** | .0275 | .0360 | **−10.3%** | −.0028 ± .0004 |
+| 20% | .0114 | **.0084** | .0115 | .0150 | **−26.1%** | −.0030 ± .0004 |
+
+- **Per condition:** D3 is better in 72% (5%) and 75% (20%) of conditions. It is significantly better (paired z < −2) in 42% and 62%, and **significantly worse in none**. The rest are ties, mostly where both arms already pick the oracle choice.
+- **By proxy type,** reduction at 5% / 20%:
+  - unbiased: 11% / 35%
+  - arm-biased: 13% / 25%
+  - group-biased: 11% / 20%
+  - uninformative: 7% / 25%
+  - perfect: both 0
+- **By size,** the gain grows with K. At 5% it is 7% at K = 5 and 17% at K = 20 (G = 4). At 20% it is 18–32%.
+- **D2 is ≈ 0** (−2%, −1%). Allocating for variance without decision targeting does nothing, so the gain comes from the decision-boundary weighting.
+- **Secondary:**
+  - P(ε-optimal): .67 vs .64 at 5%; .83 vs .79 at 20%.
+  - Singleton-W regret is also lower (.0133 vs .0149 at 5%), so there is no degradation on the nominal objective.
+- **Controls:**
+  - Dominant: all arms have regret ≈ 0.
+  - Near-tied: D3 ≈ uniform (within ±.001).
+  - Dominance sweep 0.5–1: D3 is lower (.026 vs .029 and .022 vs .033 at 5%).
+
+**Costs, honestly stated:**
+1. **MSE is higher** (.0118 vs .0099 at 5%). DBAA spends labels on decision-relevant cells, not on estimating every cell. The pooled two-stage estimate is not claimed unbiased.
+2. **Certification is weaker.**
+   - The stage-split bound (δ/2 + δ/2, with stage 2 holding half the labels) gives a median excess bound of .71 vs .58 at 5%.
+   - In the gap-2 dominance control, D3 certifies .18 vs .92 for uniform.
+   - Recommended reporting: choose with DBAA, and say that certification needs either the uniform design or a sequential confidence-sequence certificate (spec §6.1 extension).
+
+**Verdict for Stage 1 (synthetic only):**
+- At the declared primary budget of 5%, D3 cuts excess regret by **10.3%** relative to the strongest comparator built so far, with no condition significantly worse.
+- That is below the 15% aim stated for the real-panel gate. At 20% it is 26%.
+- This is **not** a gate result: the gate needs real panels, independent settings, and the Ao-style, Neyman and active-testing comparators, none of which have been run yet.
