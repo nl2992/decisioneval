@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import numpy as np
 
-from decisioneval.certification import certify, hoeffding_bounds
+from decisioneval.certification import certify, certify_contrast, contrast_bounds, hoeffding_bounds
 from decisioneval.estimators.ppi.residual import lam_from_pilot, ppi_mean
 from decisioneval.objectives.regret.exact import regret_vertices
 
 
 def uniform_ppi(view, V: np.ndarray, *, pilot_per_cell: int = 5, delta: float = 0.05, eps: float = 0.01,
-                use_proxy: bool = True, seed: int = 0, lam=None) -> dict:
+                use_proxy: bool = True, seed: int = 0, lam=None,
+                certificate: str = "rectangle") -> dict:
     """Run the D0 baseline.
 
     use_proxy=False forces lam = 0, giving the human-only baseline. Pilot labels are charged
@@ -22,6 +23,12 @@ def uniform_ppi(view, V: np.ndarray, *, pilot_per_cell: int = 5, delta: float = 
 
     lam (a scalar or a G x K array, fixed in advance, e.g. from a dev panel; amendment 02)
     skips the pilot, so the whole budget goes to final draws.
+
+    certificate is one of:
+      "rectangle"     v1.0 per-cell Hoeffding rectangles on the PPI estimates
+      "contrast_y"    amendment 03 primary: pair x vertex Hoeffding on plain Y means (range 1)
+      "contrast_ppi"  ablation: pair x vertex Hoeffding on PPI residuals (range 1 + lam)
+    Every option is computed and returned under "cert". `status` and `excess_bound` follow the chosen one.
     """
     rng = np.random.default_rng(seed)
     G, K = view.G, view.K
@@ -43,6 +50,7 @@ def uniform_ppi(view, V: np.ndarray, *, pilot_per_cell: int = 5, delta: float = 
     per_cell_cost = view.audit_cost[None, :].repeat(G, 0)
     n = np.floor(view.remaining / per_cell_cost.sum() * np.ones((G, K))).astype(int)
     mu_hat = np.zeros((G, K))
+    ybar = np.zeros((G, K))
     for g in range(G):
         for m in range(K):
             pool = view.cell_items[(g, m)]
@@ -50,8 +58,13 @@ def uniform_ppi(view, V: np.ndarray, *, pilot_per_cell: int = 5, delta: float = 
                 continue
             items, y = view.audit_cell(g, m, int(n[g, m]), stage="final")
             mu_hat[g, m] = ppi_mean(view.F[pool, m], view.F[items, m], y, lam[g, m])
+            ybar[g, m] = float(np.mean(y))
     L, U, empty = hoeffding_bounds(mu_hat, n, lam, delta)
     choice = int(np.argmin(regret_vertices(np.clip(mu_hat, 0, 1), V)))
-    status, bound = certify(choice, L, U, V, eps)
-    return {"choice": choice, "mu_hat": mu_hat, "n": n, "lam": lam, "L": L, "U": U, "empty": empty,
-            "status": status, "excess_bound": bound, "spent": view.spent}
+    cert = {"rectangle": certify(choice, L, U, V, eps)}
+    for name, est, r in (("contrast_y", ybar, 1.0), ("contrast_ppi", mu_hat, 1.0 + lam)):
+        Dlo, Dhi = contrast_bounds(est, n, r, V, delta)
+        cert[name] = certify_contrast(choice, Dlo, Dhi, eps) + (Dlo, Dhi)
+    status, bound = cert[certificate][:2]
+    return {"choice": choice, "mu_hat": mu_hat, "ybar": ybar, "n": n, "lam": lam, "L": L, "U": U, "empty": empty,
+            "status": status, "excess_bound": bound, "cert": cert, "spent": view.spent}
