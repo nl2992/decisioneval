@@ -19,3 +19,8 @@ The full specification is in [docs/spec.md](docs/spec.md).
 - CI runs synthetic and mock tests only, with no network access.
 - Every run ends with a final status of `READY`, `DIAGNOSTIC_ONLY`, `NOT_MET` or `BLOCKED`.
 - Read third-party data with `python -I`. Never run code from `external/` clones.
+
+## Writing and figures (all ACL-27 papers)
+Follow [../STYLE.md](../STYLE.md):
+- **Prose:** goes through the academic-humanizer pass (audit, rewrite, change log; numbers, cites and run IDs untouched).
+- **Figures:** use the figures4papers house style through the vendored `figures/figstyle.py`. Process and component figures follow its *Miscellaneous* schematics: tinted components, block arrows, dashed side signals, lettered panels.

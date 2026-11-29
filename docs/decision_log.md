@@ -26,3 +26,5 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - PPE keeps the pilot λ.
   - No WMT gold had been viewed when this was written.
 - 2026-11-28: Synthetic grid v2 declared in `configs/stress/synthetic_grid_v2.yaml` (SHA256 `3e9aef5fefaab5666948ddf70471d261a229d8faeac4324cf53daeaae7602aa1`) before the full run. It is identical to v1 plus the arm `ppi_devlam`, whose λ comes from a fresh draw of the same condition (seed 500000 + condition index). A 20-replicate smoke run on 3 conditions was used only to check the code and was discarded.
+- 2026-11-28: Grid v2 ran as `synth-20261128-3e9aef5f` (206 s, clean commit `018d58a`). Dev-λ PPI has MSE ≈ .87× human-only for informative proxies and 1.00× for an uninformative one, with valid coverage. **Dev-λ PPI is now the primary PPI baseline.** The certificate still never fires at ε = .01.
+- 2026-11-28: Adopted the workspace writing and figure conventions (`../STYLE.md`): academic-humanizer for prose and figures4papers house style via `figures/figstyle.py`. Added Figure 1 (overview schematic, `figures/fig1_overview.py`) and the grid-v2 MSE figure.

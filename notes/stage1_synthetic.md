@@ -53,3 +53,46 @@ Mean P(ε-optimal) under primary W over the main grid is .53 at 5% and .73–.74
 
 ## 3. Correction
 The decision-log entry for this grid said "120 main conditions + 4 controls". The declared config actually has 60 main conditions (3 × 2 × 2 × 5) plus 4 controls, each run at 2 budgets. The run matches the config, and the log line has been corrected.
+
+## 4. Grid v2: λ from a development panel (amendment 02)
+
+**Run ID:** `synth-20261128-3e9aef5f`
+**Config:** `configs/stress/synthetic_grid_v2.yaml`, SHA256 `3e9aef5f…`, declared and committed in `018d58a` before the run
+**Table:** `artifacts/tables/synth-20261128-3e9aef5f.csv`
+**Figure:** `figures/out/fig_synth_mse.pdf`
+
+This is the v1 grid plus a new arm, `ppi_devlam`. It has no pilot, so the whole budget goes to final draws. Its λ is the within-cell pooled estimate from a fresh draw of the same condition, used as a stand-in for a disjoint language pair. The arms shared with v1 reproduce v1 exactly (max |ΔMSE| = 0).
+
+| check | ppi_devlam | pilot PPI | human-only |
+|---|---|---|---|
+| min simultaneous coverage | .994 | .995 | .991 |
+| false certificates / empty intervals | 0 / 0 | 0 / 0 | 0 / 0 |
+| mean z² over cells (excluding the perfect proxy, where error ≡ 0) | 1.03 | 1.04 | 1.03 |
+| conditions where max \|z\| exceeds the 95% null bound | 0 | 2 | 0 |
+
+**MSE relative to human-only**, median over the 12 main conditions per proxy (range in brackets):
+
+| proxy | dev-λ, 5% | pilot-λ, 5% | dev-λ, 20% | pilot-λ, 20% |
+|---|---|---|---|---|
+| unbiased | .87 (.85–.89) | 1.04 | .87 | .98 |
+| arm-biased | .87 (.85–.89) | 1.06 | .87 | .97 |
+| group-biased | .87 (.85–.89) | 1.10 | .87 | .99 |
+| uninformative | 1.00 | 1.24 | 1.00 | 1.11 |
+| perfect | 0 | .61 | 0 | .55 |
+
+- Dev λ is .81–.85 for the noisy proxies, with within-cell r ≈ .35–.38. The gain of about 13% matches the r² ceiling (1 − .14).
+- With an uninformative proxy, dev λ ≈ 0–.04, so it falls back to human-only and pays nothing. The pilot version paid 11–24%.
+
+**Decision quality:**
+- Over the main grid, mean P(ε-optimal) is:
+  - at 5%: dev-λ .64, pilot .53, human .53;
+  - at 20%: dev-λ .79, pilot .74, human .72.
+- Mean excess regret is:
+  - at 5%: dev-λ .027, pilot .036, human .036;
+  - at 20%: dev-λ .011, pilot .014, human .015.
+- Most of that average gain comes from the perfect-proxy conditions. With the realistic noisy proxies the regret gain is small: for example, unbiased at 5% gives dev-λ .0066 vs human .0068.
+- So a dev-fitted λ fixes the estimator. It does not by itself change which system gets chosen.
+
+**Still open:** the certificate fires 0 times in every arm. A 13% variance cut does not move rectangle half-widths anywhere near ε = .01, so the certificate issue (finding 1) is unchanged and needs a sharper bound.
+
+**Takeaway:** the amended PPI baseline now behaves as a fair, strong baseline. It is never worse than human-only, and it is 13% better in MSE when the proxy carries signal. That makes it the right comparator for the adaptive method.
