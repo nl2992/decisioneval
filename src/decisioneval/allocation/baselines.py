@@ -181,3 +181,9 @@ def ao_lucb(view, V, *, lam, rounds=10, explore=0.2, delta=0.05, seed=0):
             for m in range(K):
                 acc.draw(g, m, n[g, m], f"round{r + 1}")
     return _out(acc, V)
+
+
+def dbaa_mr(view, V, **kw):
+    """Entry point so the grid runner can reach DBAA-MR through `comparators: {fn: dbaa_mr}`."""
+    from decisioneval.allocation.robust.dbaa import dbaa_mr as _f
+    return _f(view, V, **kw)

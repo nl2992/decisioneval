@@ -286,3 +286,29 @@ Mean excess regret over the 60 main conditions, with change vs uniform dev-λ PP
 - (c) discontinue the method claim.
 
 This choice belongs to the user.
+
+## 10. DBAA-MR redesign (dev panels only, not results)
+
+**Diagnosis from v5:** two-stage D3 commits half the budget up front, while the winning 1/rank rule refocuses every 10%.
+
+**Redesign (`dbaa_mr`):**
+- Keep D3's near-active, domain-specific contrast targeting.
+- Re-run it before every round, solving for the cumulative target.
+- Spend each batch on deficits, with an exploration share.
+- No certificate is claimed. The two-stage D3 remains the certified variant.
+
+The table shows the reduction in excess regret vs uniform on the same dev panels and protocol (positive = better):
+
+| arm / setting | 5% | 20% |
+|---|---|---|
+| zouhar r10 (v5 frozen) | +20.7% | +30.8% |
+| **zouhar r20** (re-tuned for fairness, frozen) | **+25.1%** | **+34.2%** |
+| zouhar r40 / r20 k2 | +21.2% / +21.4% | +13.4% / +0.4% |
+| ao e.4 r10 | −14.3% | +29.4% |
+| MR r5 / r10 / r20 / r40 (e .1) | +16.2% / +24.3% / +29.0% / +24.4% | +41.3% / +45.5% / +48.1% / +39.0% |
+| MR r10 e .3 / z 2 / τ .05 | +22.2% / +13.7% / +22.9% | +46.1% / +37.1% / +43.0% |
+| MR r20 e .05 / e .2 | +30.7% / +23.5% | +47.9% / +48.8% |
+| **MR r20 e .1, first 20%** (frozen) | **+28.5%** | **+51.6%** |
+
+- On dev, the frozen MR beats the re-tuned Zouhar by about 5% (5% budget) and about 29% (20% budget) in relative excess regret.
+- **Optimism caveat:** MR was tried in 11 settings, Zouhar in 6 and Ao in 5. Held-out grid v6 decides.

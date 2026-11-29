@@ -56,3 +56,6 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - **At 20%:** D3 ties with Zouhar and Ao-style.
   - Neyman, ASI and oracle Neyman ≈ uniform.
   - **Status: NOT_MET** for "DBAA beats the strongest comparator" (synthetic). Next direction awaits the user.
+- 2026-11-28: **DBAA-MR redesign** (`dbaa_mr` in `allocation/robust/dbaa.py`), developed on dev panels only (notes §10).
+  - Zouhar was re-tuned to 20 rounds for fairness.
+  - Grid v6 declared in `configs/stress/synthetic_grid_v6.yaml` (SHA256 `3cc888b31d2d47f467c3a1c8e44babee684d97f902180533b739a9af2196ae9c`) before the run: MR vs uniform, two-stage D3, Zouhar r20, Ao-style and human-only, on the same held-out seeds.

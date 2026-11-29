@@ -178,3 +178,76 @@ def dbaa(view, V: np.ndarray, *, lam, rule: str = "decision", stage1_frac: float
             "status": status, "excess_bound": bound, "Dlo": Dlo, "Dhi": Dhi, "empty_contrast": bool((Dlo > Dhi + 1e-12).any()),
             "spent": view.spent, "n_contrasts": int(A.shape[0]),
             "diag": {"mu1": mu1, "R1": R1 if rule == "decision" else None, "seR": seR if rule == "decision" else None}}
+
+
+# ---------------------------------------------------------------------------------------------
+# DBAA-MR: multi-round refocusing (redesign after grid v5; developed on dev panels only).
+# Round 1 is uniform. Before each later round it re-estimates (pooled PPI over all draws so far),
+# re-screens contenders and recomputes the D3 near-active contrast set and weights. It then solves
+# the D3 minimax problem for the CUMULATIVE allocation at the end of the round and spends the
+# round's batch on the cells furthest below that target (largest-deficit tracking, as in Ao et al.
+# Alg. 1), with a uniform exploration share. No certificate is claimed: the per-round adaptivity
+# makes fixed-n bounds invalid (the two-stage `dbaa` is the certified variant).
+# ---------------------------------------------------------------------------------------------
+
+def d3_matrix(mu: np.ndarray, s2: np.ndarray, n: np.ndarray, V: np.ndarray, z_screen: float, tau: float):
+    """Return A (C x G*K) for the D3 surrogate at the current state, or an empty array if the decision is settled."""
+    G, K = mu.shape
+    allv, allj, allm = _contrast_index(K, V.shape[0], [(j, m) for j in range(K) for m in range(K) if j != m])
+    U = V @ mu
+    D = U[allv, allj] - U[allv, allm]
+    nn = np.maximum(n, 1)
+    sd = np.sqrt((V[allv] ** 2 * (s2[:, allj].T / nn[:, allj].T + s2[:, allm].T / nn[:, allm].T)).sum(1))
+    R = np.zeros(K)
+    seR = np.zeros(K)
+    for m in range(K):
+        sel = allm == m
+        k = np.argmax(D[sel])
+        if D[sel][k] > 0:
+            R[m], seR[m] = D[sel][k], sd[sel][k]
+    plaus = R - z_screen * seR <= (R + z_screen * seR).min()
+    best = int(np.argmin(R))
+    gap = np.abs(R - R[best])
+    others = gap[plaus & (np.arange(K) != best)]
+    gap[best] = others.min() if others.size else np.inf
+    keep = (D >= R[allm] - z_screen * sd) & plaus[allm] & np.isfinite(gap[allm])
+    vi, ji, mi = allv[keep], allj[keep], allm[keep]
+    if len(vi) == 0:
+        return np.zeros((0, G * K))
+    wts = 1.0 / np.maximum(gap[mi], tau) ** 2
+    A = np.zeros((len(vi), G, K))
+    r = np.arange(len(vi))
+    A[r, :, ji] += (V[vi] ** 2) * s2[:, ji].T
+    A[r, :, mi] += (V[vi] ** 2) * s2[:, mi].T
+    return (A * wts[:, None, None]).reshape(len(vi), G * K)
+
+
+def dbaa_mr(view, V: np.ndarray, *, lam, rounds: int = 10, first_frac: float | None = None, explore: float = 0.1,
+            z_screen: float = 1.0, tau: float = 0.02, iters: int = 80, seed: int = 0, **_) -> dict:
+    from decisioneval.allocation.baselines import _Acc, _allocate, _uniform_stage, _out
+    V = np.atleast_2d(np.asarray(V, float))
+    acc = _Acc(view, lam)
+    G, K = acc.G, acc.K
+    B = int(view.remaining)
+    first = int(B * (first_frac if first_frac is not None else 1.0 / rounds))
+    _uniform_stage(acc, first, "round1")
+    rest = B - first
+    per = rest // max(rounds - 1, 1)
+    for r in range(1, rounds):
+        batch = per if r < rounds - 1 else int(view.remaining)
+        if batch <= 0:
+            continue
+        T = acc.n.sum() + batch
+        A = d3_matrix(acc.mu(), acc.sd() ** 2, acc.n, V, z_screen, tau)
+        if A.shape[0] == 0:
+            target = np.full(G * K, T / (G * K))
+        else:
+            target = minimax_allocation(A, float(T), np.zeros(G * K), iters=iters)
+        deficit = np.maximum(target.reshape(G, K) - acc.n, 0)
+        n_focus = int(round((1 - explore) * batch))
+        w = deficit if deficit.sum() > 0 else np.ones((G, K))
+        n = _allocate(w, n_focus) + _allocate(np.ones((G, K)), batch - n_focus)
+        for g in range(G):
+            for m in range(K):
+                acc.draw(g, m, n[g, m], f"round{r + 1}")
+    return _out(acc, V)
