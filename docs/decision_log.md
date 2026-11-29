@@ -51,3 +51,8 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Each comparator was tuned on the same dev panels as DBAA; notes §8.
   - **Dev warning:** the regret-ranked Zouhar adaptation beats DBAA-D3 on dev.
   - Grid v5 declared in `configs/stress/synthetic_grid_v5.yaml` (SHA256 `4d450db7045884fc576265c97b530dc74a27009bf0b092f7ea33db0f9943b636`) before the run.
+- 2026-11-28: Grid v5 ran as `synth-20261128-4d450db7` (1,224 s, clean commit `e889a2c`).
+  - **At 5%:** the regret-ranked Zouhar adaptation (−18.5% excess regret vs uniform) beats DBAA-D3 (−10.3%). The difference is +.0022 ± .0005 in Zouhar's favour.
+  - **At 20%:** D3 ties with Zouhar and Ao-style.
+  - Neyman, ASI and oracle Neyman ≈ uniform.
+  - **Status: NOT_MET** for "DBAA beats the strongest comparator" (synthetic). Next direction awaits the user.
