@@ -312,3 +312,56 @@ The table shows the reduction in excess regret vs uniform on the same dev panels
 
 - On dev, the frozen MR beats the re-tuned Zouhar by about 5% (5% budget) and about 29% (20% budget) in relative excess regret.
 - **Optimism caveat:** MR was tried in 11 settings, Zouhar in 6 and Ao in 5. Held-out grid v6 decides.
+
+## 11. Grid v6: DBAA-MR on held-out seeds
+
+**Run ID:** `synth-20261128-3cc888b3`
+**Config:** `configs/stress/synthetic_grid_v6.yaml`, SHA256 `3cc888b3…`, declared in `7fa9f04`
+**Runtime:** 3,700 s; 1,000 replicates per condition
+**Analysis:** `scripts/analyse_grid_v6.py`
+**Figure:** `figures/out/fig_dbaa_mr.pdf`
+
+The shared arms reproduce v5 exactly (680 rows, Δ = 0).
+
+Mean excess regret over the 60 main conditions, with change vs uniform dev-λ PPI:
+
+| arm | 5% | 20% |
+|---|---|---|
+| uniform dev-λ PPI | .0269 | .0114 |
+| **DBAA-MR (20 rounds)** | **.0209 (+22.4%)** | **.0058 (+49.1%)** |
+| Zouhar r20* (re-tuned) | .0225 (+16.5%) | .0082 (+28.0%) |
+| Zouhar r10* (v5, same seeds) | .0220 (+18.5%) | .0081 (+28.9%) |
+| Ao-style LUCB* | .0259 (+3.8%) | .0080 (+29.7%) |
+| DBAA-D3, two-stage (certified) | .0242 (+10.3%) | .0084 (+26.1%) |
+| human-only | .0360 | .0150 |
+
+Re-tuning Zouhar to 20 rounds helped on dev but not on the held-out seeds. MR is therefore compared to the **better** Zouhar setting. The paired difference is over conditions on identical seeds, mean ± s.e.:
+
+| MR minus… | 5% | 20% |
+|---|---|---|
+| best Zouhar (r10) | **−.0011 ± .0004** (+4.8%; MR better in 55%, worse in 25%) | **−.0023 ± .0004** (+28.4%; better 67%, worse 7%) |
+| Zouhar r20 | −.0016 ± .0005 (+7.0%) | −.0024 ± .0004 (+29.3%) |
+| Ao-style | −.0050 ± .0013 (+19.3%) | −.0022 ± .0004 (+27.6%; the strongest comparator at 20%) |
+| two-stage D3 | −.0033 ± .0006 (+13.5%) | −.0026 ± .0005 (+31.1%) |
+
+**Breakdown:**
+- **By K (5%):** MR is 9%, 18% and 36% better than uniform at K = 5, 10 and 20. Zouhar is 5%, 15% and 26%.
+- **By proxy (5%):** MR is 18–24% better across all proxy types.
+- **Secondary:**
+  - P(ε-optimal): .70 at 5% (best arm); .87 at 20% (best arm).
+  - Singleton-W regret: no degradation (.0126 vs uniform .0149).
+- **Controls:**
+  - Dominant: ≈ 0 everywhere.
+  - Near-tied: MR is the lowest or tied.
+  - Dominance gap 1: MR .0090 vs Zouhar .0141 at 5%.
+- **Costs:**
+  - MSE is about 2× uniform (.0194 vs .0099 at 5%), as for every focusing method. Zouhar's is .038.
+  - No certificate is claimed for MR.
+
+**Verdict (synthetic only):**
+- DBAA-MR beats every comparator at both budgets.
+- At the declared primary 5% budget, its margin over the strongest comparator is **4.8%** (≈ 2.7 s.e.). That is below the 15% aim.
+- At 20% the margin is **28%**.
+- **Status: synthetic analogue of the gate NOT_MET at 5%, met at 20%.**
+- The real-panel gate still needs WMT and independent settings.
+- The honest framing is: decision-boundary targeting that is refocused often beats rank-based and LUCB-style focusing, and the advantage grows with budget and with K. At very low budgets the gain over a simple 1/rank rule is modest.
