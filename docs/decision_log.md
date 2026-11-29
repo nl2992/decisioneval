@@ -90,3 +90,10 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Proxy-only is a coin flip (11/24 at least as good as the best labelled arm) and is not predicted by r.
   - λ-transfer harm does not replicate beyond MQM en-es (2/24).
   - Track stays DIAGNOSTIC_ONLY. See notes/replication.md.
+- 2026-11-29: **en-cs probe** (exploratory, evaluator-side; notes/encs_probe.md). The en-cs collapse of Zouhar/Ao-style is an implementation flaw in our adapted comparators:
+  - round 1 (`B // rounds`) leaves cells empty at 5% on 8/9 ESA pairs and all 3 MQM panels;
+  - `_allocate` empties the same cells in every replicate;
+  - an empty cell is estimated as λ·F̄.
+  - Together these starve the en-cs winner (2 of 428 labels). Covering every cell in round 1 cuts Zouhar's en-cs excess regret from .0395 to .0127 (200 replays).
+  - The "en-cs failure mode" finding is withdrawn. The declared H1/H1b verdicts stand as recorded. The pilot's NOT_MET for DBAA-MR is, if anything, conservative.
+  - Proposed: amendment 04 (cover-all round 1 plus random tie-breaks), then declared reruns of the pilot, the replication and grids v5/v6. Not yet declared; awaiting the user.
