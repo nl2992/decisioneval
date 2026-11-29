@@ -14,7 +14,7 @@ The full spec is in [docs/spec.md](docs/spec.md). Status: ✅ done · 🟡 in pr
 - ✅ Declaration v1.0 frozen plus amendment 01 (hash-checked by `declaration.py`). Panel loaders `datasets/wmt/loader.py` (aligned: wmt24 en-de 17×486, en-es 14×622, wmt23 en-de 12×460, nine ESA pairs) and `datasets/ppe/loader.py` (masked: 81,760 responses × 4 systems). Replay supports masked panels.
 
 ## Stage 1 (days 3–4)
-- ⬜ Synthetic coverage checks: at least 1,000 replicates per core condition. The MC SE of 95% coverage at that size is ≈ .0069.
+- ✅ Synthetic coverage grid (`synth-20261128-ecc523b0`): coverage ≥ .991 everywhere and PPI unbiased, but the certificate never fires at ε = .01, and D0 PPI with a pilot-fitted λ does not beat human-only at 5%. See notes/stage1_synthetic.md.
 - ⬜ First real panel. Measure winner reversals under the pre-declared W, and the proxy–gold gap.
 - **Pilot gate:** we need meaningful decision reversals under plausible W, plus nonzero avoidable regret at finite budget. If we don't get them, pivot the dataset before the confirmatory runs.
 
