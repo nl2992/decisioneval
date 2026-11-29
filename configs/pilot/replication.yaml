@@ -1,0 +1,71 @@
+# Empirical-finding replication (pivot after wmt-pilot-20261129-d50eaaae, gate NOT_MET).
+# Declared and committed BEFORE any run on these settings. The ESA pairs' per-system and per-domain
+# gold means have not been computed (only panel shapes: items, systems, strata). See docs/decision_log.md.
+# Track: DIAGNOSTIC_ONLY (spec §10: "publish a diagnostic only if scientifically distinct and replicated").
+# The method claim for DBAA is withdrawn. Every arm keeps its synthetic-dev setting; nothing is tuned here.
+replicates: 1000
+budgets: [0.05, 0.10, 0.20]
+settings:
+  blocks:
+    esa:                               # block A: 9 held-out ESA pairs x 2 proxies, primary W
+      gold: esa
+      year: wmt24
+      lps: [en-cs, en-es, en-hi, en-is, en-ja, en-ru, en-uk, en-zh, cs-uk]
+      dev: leave_one_pair_out          # amendment 02: lam from the other 8 ESA pairs pooled (cells offset per pair)
+      W: primary
+    mqm_l1:                            # block B: the 3 pilot MQM panels under the secondary W (declaration v1.0)
+      gold: mqm
+      panels:
+        wmt24_en-de: {year: wmt24, lp: en-de, dev: {year: wmt24, lp: ja-zh}}
+        wmt24_en-es: {year: wmt24, lp: en-es, dev: {year: wmt24, lp: ja-zh}}
+        wmt23_en-de: {year: wmt23, lp: en-de, dev: {year: wmt23, lp: zh-en}}
+      W: secondary
+  proxy_roles: [primary_metric, primary_llm_judge]
+W:
+  primary:   {type: emphasis_hull, rho: 0.5, nominal: panel_stratum_proportions}
+  secondary: {type: l1_ball, radius: 0.4, floor: 0.05, nominal: panel_stratum_proportions}
+  control:   {type: singleton, nominal: panel_stratum_proportions}
+delta: 0.05
+epsilon: 0.01
+arms:                                  # identical to configs/pilot/wmt_pilot.yaml
+  ppi_devlam:    {fn: uniform_ppi}
+  human_uniform: {fn: uniform_ppi, use_proxy: false}
+  dbaa_mr:       {fn: dbaa_mr, rounds: 20, explore: 0.1, first_frac: 0.2, z_screen: 1.0, tau: 0.02}
+  dbaa_d3:       {fn: dbaa, stage1_frac: 0.5, z_screen: 1.0, floor_frac: 0.25, tau: 0.02}
+  zouhar_r10:    {fn: zouhar, power: 1.0, rounds: 10}
+  zouhar_r20:    {fn: zouhar, power: 1.0, rounds: 20}
+  ao_lucb:       {fn: ao_lucb, explore: 0.4, rounds: 10}
+  neyman:        {fn: neyman, stage1_frac: 0.5}
+  asi:           {fn: asi, tau: 0.2}
+  proxy_only:    {fn: proxy_only}
+classes:
+  focusing: [zouhar_r10, dbaa_mr, ao_lucb]   # reallocate labels toward systems in contention for minimax regret
+  variance: [neyman, asi]                    # reallocate labels by estimated residual noise
+evaluator_diagnostics:                 # gold side, never seen by a policy
+  - oracle_minimax_regret
+  - n_distinct_vertex_winners
+  - second_best_regret_gap
+  - proxy_only_excess_regret
+  - target_lambda_oracle                # within-cell pooled lam on the target panel itself; diagnosis of H3 only
+claims:                                # unit of replication = setting (pair x proxy); pairs are the independent units
+  H1_focus_vs_variance:
+    statement: at the 5% budget, the frozen focusing rule zouhar_r10 has lower excess regret (setting's W) than neyman
+    primary_block: esa, primary_metric proxy (9 pairs)
+    supported_if: zouhar_r10 better in direction on >= 7 of 9 pairs AND mean relative reduction >= 10%
+    report: per-pair paired 95% CIs, one-sided sign test over pairs, the llm_judge proxy and block B alongside
+  H1b_focus_vs_uniform:
+    statement: zouhar_r10 beats ppi_devlam (uniform) at 5%; same rule and reporting as H1
+  H2_proxy_only:
+    statement: the proxy-only choice is competitive when regret stakes are small
+    descriptive: share of settings where proxy_only <= best labelled arm at 5%; Spearman of
+                 (proxy_only excess - best labelled excess) against oracle_minimax_regret and dev r over settings
+    no_threshold: true
+  H3_lambda_transfer:
+    statement: transferred lam can make PPI worse than human-only
+    descriptive: share of settings with ppi_devlam - human_uniform > 0 at 5% (paired CI excludes 0);
+                 Spearman of that difference against |dev lam - target_lambda_oracle|
+    no_threshold: true
+  H4_dbaa_vs_zouhar:
+    statement: (method-claim check, not a gate) dbaa_mr vs zouhar_r10 at 5%, reported per setting
+multiplicity: H1 and H1b are the two confirmatory claims; Holm over the two sign tests. H2-H4 descriptive.
+status_values: [SUPPORTED, NOT_SUPPORTED, MIXED]
