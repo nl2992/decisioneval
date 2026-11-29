@@ -83,3 +83,10 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Confirmatory claims: H1 (Zouhar r10 beats Neyman at 5%) and H1b (Zouhar r10 beats uniform PPI), each supported only if better on ≥ 7 of 9 ESA pairs with mean relative reduction ≥ 10%; Holm over the two sign tests. H2 (proxy-only), H3 (λ transfer) and H4 (DBAA-MR vs Zouhar) are descriptive.
   - Before this commit, only ESA panel shapes (items, systems, strata, L1 vertex counts) had been looked at. A 2-replicate smoke run checked the code; its outputs were deleted unread.
   - Caveat declared up front: ESA en-es shares source segments with the MQM en-es pilot panel, so it is not fully independent.
+- 2026-11-29: Replication ran as `repl-20261129-64e2f133` (2,054 s, clean commit `6873711`). **H1 and H1b NOT_SUPPORTED at 5%.**
+  - Both are better on 7/9 ESA pairs, but the mean relative reductions (+8.5% vs Neyman, +8.9% vs uniform) miss the 10% threshold. Holm sign-test p = .18. en-cs is a large failure: Zouhar is 68% worse than Neyman there.
+  - At 10% and 20%: 9/9 pairs and +29–38%. Under the L1 W on the MQM panels: 3/3 at every budget.
+  - Best focusing arm < best variance arm in 24/24 settings (descriptive).
+  - Proxy-only is a coin flip (11/24 at least as good as the best labelled arm) and is not predicted by r.
+  - λ-transfer harm does not replicate beyond MQM en-es (2/24).
+  - Track stays DIAGNOSTIC_ONLY. See notes/replication.md.
