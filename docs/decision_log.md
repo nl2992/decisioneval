@@ -65,3 +65,9 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - At 20%: −49.1% vs uniform, and +28% better than the best comparator.
   - Synthetic gate analogue: NOT_MET at 5% (needs 15%), met at 20%.
   - Re-tuned Zouhar r20 did not beat r10 on held-out seeds, so MR is compared to the better of the two.
+- 2026-11-29: **WMT pilot declared** in `configs/pilot/wmt_pilot.yaml` (SHA256 `d50eaaae31f350777a5d372137597d557ed9e327aae3d753ea0e316b3b9607e4`), committed before any run on the target panels.
+  - Settings: 3 MQM panels × 2 proxy roles; budgets 5/10/20%; 1,000 replays with seeds shared across arms.
+  - Every method uses its frozen synthetic setting; nothing is tuned on WMT.
+  - λ comes from the dev pairs (ja-zh, zh-en).
+  - Gate and aggregate are stated in the config.
+  - Before this commit, no per-system or per-domain gold means had been computed for any target panel.

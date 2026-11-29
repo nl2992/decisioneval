@@ -1,0 +1,46 @@
+# WMT pilot (spec §11 go/no-go + first real-panel comparison). Declared and committed BEFORE any
+# run on these panels; see docs/decision_log.md. Uses declaration v1.0 + amendments 01-03 (hash-checked).
+# No hyperparameter is tuned on WMT: every method uses its setting frozen on synthetic dev panels.
+replicates: 1000                       # finite-panel audit replays per (setting, budget); seeds shared across arms
+budgets: [0.05, 0.10, 0.20]            # declared common range; 0.05 primary (v1.0). 1%/2% are omitted: < 1 label per cell
+settings:                              # 3 independent MQM settings x 2 declared proxy roles
+  panels:
+    wmt24_en-de: {year: wmt24, lp: en-de, gold: mqm, dev: {year: wmt24, lp: ja-zh}}   # primary panel
+    wmt24_en-es: {year: wmt24, lp: en-es, gold: mqm, dev: {year: wmt24, lp: ja-zh}}
+    wmt23_en-de: {year: wmt23, lp: en-de, gold: mqm, dev: {year: wmt23, lp: zh-en}}
+  proxy_roles: [primary_metric, primary_llm_judge]   # MetricX-QE / GEMBA (wmt23: amendment 01 names)
+  gold_variant: primary                # mqm_clip 25
+W:
+  primary: {type: emphasis_hull, rho: 0.5, nominal: panel_stratum_proportions}
+  control: {type: singleton, nominal: panel_stratum_proportions}   # degradation check on the nominal objective
+lambda: dev_panel_within_cell_pooled   # amendment 02; dev pairs are never evaluated; only lam, r, n reported
+delta: 0.05
+epsilon: 0.01
+arms:                                  # frozen settings (synthetic dev; notes §6, §8, §10)
+  ppi_devlam:    {fn: uniform_ppi}
+  human_uniform: {fn: uniform_ppi, use_proxy: false}
+  dbaa_mr:       {fn: dbaa_mr, rounds: 20, explore: 0.1, first_frac: 0.2, z_screen: 1.0, tau: 0.02}
+  dbaa_d3:       {fn: dbaa, stage1_frac: 0.5, z_screen: 1.0, floor_frac: 0.25, tau: 0.02}
+  zouhar_r10:    {fn: zouhar, power: 1.0, rounds: 10}
+  zouhar_r20:    {fn: zouhar, power: 1.0, rounds: 20}
+  ao_lucb:       {fn: ao_lucb, explore: 0.4, rounds: 10}
+  neyman:        {fn: neyman, stage1_frac: 0.5}
+  asi:           {fn: asi, tau: 0.2}
+  proxy_only:    {fn: proxy_only}
+diagnostics:                           # go/no-go (spec §11), computed by the evaluator
+  - oracle_minimax_regret
+  - n_distinct_vertex_winners          # do the domain-emphasis vertices disagree on the best system?
+  - nominal_winner_is_minimax_choice
+  - proxy_only_excess_regret           # avoidable regret if no labels are bought
+  - uniform_excess_regret_at_budget    # avoidable regret left at each budget
+primary_comparison:
+  metric: excess_regret_primary_W
+  budget: 0.05
+  treatment: dbaa_mr
+  comparator: strongest deployable arm per setting (ppi_devlam, dbaa_d3, zouhar_r10, zouhar_r20, ao_lucb, neyman, asi)
+  aggregate: mean over the 3 panels of the relative reduction, primary_metric proxy; llm_judge reported alongside
+  inference: paired replicate differences per setting (conditional on the panel; 95% normal CI);
+             3 panels are the independent units for direction replication
+  gate: ">= 15% relative reduction vs strongest, CI excludes 0, same direction on >= 2 of 3 panels,
+         singleton-W regret not materially worse (> 10% relative) than uniform"
+status_values: [READY, DIAGNOSTIC_ONLY, NOT_MET, BLOCKED]
