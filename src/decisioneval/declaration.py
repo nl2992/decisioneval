@@ -18,6 +18,7 @@ FROZEN = [
     ("configs/pilot/declarations.yaml", "606d3ccdcf6c872234fdb4073f33cf7b975979dce22e6efde4704045aaca3fc4"),
     ("configs/pilot/amendment_01.yaml", "61ef63833ad170ab7d7121c7e6b9e211816831aa0da9bd661170acdee47aed21"),
     ("configs/pilot/amendment_02.yaml", "356b906e4bd68de753372738d4b0647c1bc0d7593131ca516bfa793edc941dda"),
+    ("configs/pilot/amendment_03.yaml", "3a0fdab83c8df1e931c7696c888fb4939b9f8b442e977aebec62706487e5f813"),
 ]
 
 

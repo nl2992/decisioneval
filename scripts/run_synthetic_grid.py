@@ -42,6 +42,9 @@ def conditions(cfg):
     for ctl in ("near_tied", "dominant"):
         for pname in c["control_proxies"]:
             out.append({"family": "control", "K": 10, "G": 4, "n_per_group": 500, "proxy_name": pname, "control": ctl})
+    for gap in c.get("dominance_sweep", {}).get("dominant_gap", []):
+        out.append({"family": "control", "K": 10, "G": 4, "n_per_group": 500, "proxy_name": "unbiased",
+                    "control": f"dominance_{gap}", "dominant_gap": gap})
     return out
 
 
@@ -53,7 +56,9 @@ def make_panel(cond, cfg, seed):
         kw["arm_bias"] = rng.normal(0, 0.5, cond["K"])
     if spec.get("group_bias") == "normal_sd_0.5":
         kw["group_bias"] = rng.normal(0, 0.5, cond["G"])
-    if cond["control"]:
+    if cond["control"] and cond["control"].startswith("dominance_"):
+        kw["dominant_gap"] = cond["dominant_gap"]
+    elif cond["control"]:
         kw.update(cfg["controls"][cond["control"]])
     return synthetic_panel(K=cond["K"], G=cond["G"], n_per_group=cond["n_per_group"], seed=seed, **kw)
 
@@ -75,16 +80,20 @@ def run_condition(args):
         cell = dp.strata[:, None] * dp.Y.shape[1] + np.arange(dp.Y.shape[1])[None, :]
         dev["lam"], dev["r"] = lam_within_cell(dp.F, dp.Y, cell)
         arm_kw["ppi_devlam"] = {"use_proxy": True, "lam": dev["lam"]}
+    certs = cfg.get("certificates", ["rectangle"])
+    eps_all = [cfg["epsilon"]] + cfg.get("epsilon_sensitivity", [])
+    U_true = Vs["primary"] @ mu
+    D_true = U_true[:, :, None] - U_true[:, None, :]
     rows = []
     for b in cfg["budgets"]:
         budget = b * panel.Y.size
-        acc = {arm: {"cov": 0, "cert": 0, "false_cert": 0, "empty": 0, "err": [], "excess": {w: [] for w in Vs}}
-               for arm in labelled}
+        acc = {arm: {"cov": 0, "cert": 0, "false_cert": 0, "empty": 0, "err": [], "excess": {w: [] for w in Vs},
+                     "cb": {k: [] for k in certs}, "ccov": {k: 0 for k in certs}} for arm in labelled}
         for s in range(reps):
             for arm in labelled:
                 view = Replay(panel, budget=budget, seed=10**6 * idx + s, keep_ledger=False).view
                 out = uniform_ppi(view, Vs["primary"], pilot_per_cell=cfg["pilot_per_cell"], delta=cfg["delta"],
-                                  eps=cfg["epsilon"], seed=s, **arm_kw[arm])
+                                  eps=cfg["epsilon"], seed=s, certificate=certs[0], **arm_kw[arm])
                 a = acc[arm]
                 a["cov"] += bool(((out["L"] <= mu) & (mu <= out["U"])).all())
                 a["empty"] += bool(out["empty"].any())
@@ -93,10 +102,26 @@ def run_condition(args):
                 for w, V in Vs.items():
                     ch = int(np.argmin(regret_vertices(mh, V)))
                     a["excess"][w].append(R[w][ch] - R[w].min())
+                for k in certs:
+                    a["cb"][k].append(out["cert"][k][1])
+                    if k.startswith("contrast"):
+                        lo, hi = out["cert"][k][2:]
+                        a["ccov"][k] += bool(((lo <= D_true + 1e-12) & (D_true <= hi + 1e-12)).all())
                 cert = out["status"] == "CERTIFIED"
                 a["cert"] += cert
                 a["false_cert"] += cert and (R["primary"][out["choice"]] - R["primary"].min() > cfg["epsilon"])
         for arm, a in acc.items():
+            ex = np.array(a["excess"]["primary"])
+            extra = {}
+            if "certificates" in cfg:
+                for k in certs:
+                    cb = np.array(a["cb"][k])
+                    extra[f"{k}_median_bound"] = float(np.median(cb))
+                    if k.startswith("contrast"):
+                        extra[f"{k}_contrast_coverage"] = a["ccov"][k] / reps
+                    for e in eps_all:
+                        extra[f"{k}_cert_eps{e:g}"] = float(np.mean(cb <= e))
+                        extra[f"{k}_false_cert_eps{e:g}"] = float(np.mean((cb <= e) & (ex > e)))
             E = np.array(a["err"])
             se = E.std(axis=0, ddof=1) / np.sqrt(reps)
             z = np.abs(E.mean(axis=0)) / np.where(se > 0, se, np.inf)
@@ -112,7 +137,7 @@ def run_condition(args):
                          "max_abs_bias_z_null95": float(np.sqrt(2 * np.log(2 * z.size / 0.05))),  # rough null bound
                          "oracle_regret_primary": float(R["primary"].min()),
                          "dev_lam": dev.get("lam") if arm == "ppi_devlam" else None,
-                         "dev_r": dev.get("r") if arm == "ppi_devlam" else None})
+                         "dev_r": dev.get("r") if arm == "ppi_devlam" else None, **extra})
         ch_p = int(np.argmin(regret_vertices(F_mean, Vs["primary"])))
         ch_s = int(np.argmin(regret_vertices(F_mean, Vs["singleton"])))
         rows.append({**cond, "budget": b, "arm": "proxy_only", "replicates": 1, "labels": 0,

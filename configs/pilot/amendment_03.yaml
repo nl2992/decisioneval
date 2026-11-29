@@ -1,0 +1,26 @@
+# Amendment 03 to declaration v1.0 (2026-11-28). See docs/decision_log.md.
+# Reason: in runs synth-20261128-ecc523b0 and -3e9aef5f the v1.0 per-cell rectangle certificate
+# never fired at any budget. Spec §6.1 and §7 ask for a bound sharper than per-cell rectangles
+# that exploits pair and vertex structure. No WMT gold was viewed. epsilon is NOT changed.
+amends: "1.0"
+certificate:
+  primary:
+    name: contrast_y
+    # Simultaneous two-sided Hoeffding on every pair x W-vertex gap
+    #   D_jm(v) = sum_g v_g (mu_gj - mu_gm), N = K(K-1)/2 * |V|,
+    # computed from plain final-draw Y means (per-draw range 1). It is valid whatever estimator
+    # picked the system. The excess-regret bound is R_hi(m_hat) - min_m R_lo(m) on the same event.
+    union: pairs_x_vertices
+    per_draw_range: 1
+  secondary:
+    - {name: rectangle}       # v1.0 reference: per-cell Hoeffding on PPI estimates, range 1 + lam
+    - {name: contrast_ppi}    # ablation: contrast bound on PPI residuals, range 1 + lam
+  not_adopted:
+    empirical_bernstein: >-
+      Not run as a certificate. With per-draw range up to 2 and about 4-300 labels per cell, the
+      Maurer-Pontil variance upper bound sigma_hat + r*sqrt(2 log(2KG/delta)/(n-1)) exceeds the
+      trivial bound r/2 for n up to about 100 (penalty about .7 at n = 100). So it cannot beat
+      Hoeffding at these budgets. It is to be revisited only if per-cell n reaches the thousands.
+reporting:
+  epsilon_sensitivity: [0.02, 0.05, 0.10]   # reported beside, never replacing, epsilon = 0.01
+  excess_bound_quantiles: [0.5]             # the smallest epsilon that would have certified
