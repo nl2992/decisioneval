@@ -1,0 +1,194 @@
+{
+ "wmt24_en-de|primary_metric": {
+  "K": 17,
+  "G": 4,
+  "items": 486,
+  "cell_sizes": [
+   27,
+   90,
+   258,
+   111
+  ],
+  "strata": [
+   "literary",
+   "news",
+   "social",
+   "speech"
+  ],
+  "proxy": "MetricX-24-Hybrid-QE-src",
+  "dev_lambda": 0.2157743302253066,
+  "dev_within_cell_r": 0.2748318041976257,
+  "dev_n": 7826,
+  "nominal_w": [
+   0.0556,
+   0.1852,
+   0.5309,
+   0.2284
+  ],
+  "oracle_minimax_regret": 0.00898142587030859,
+  "n_distinct_vertex_winners": 4,
+  "nominal_winner_is_minimax_choice": false,
+  "proxy_only_excess_regret": 0.00703750417087512,
+  "second_best_regret_gap": 0.00703750417087512
+ },
+ "wmt24_en-de|primary_llm_judge": {
+  "K": 17,
+  "G": 4,
+  "items": 486,
+  "cell_sizes": [
+   27,
+   90,
+   258,
+   111
+  ],
+  "strata": [
+   "literary",
+   "news",
+   "social",
+   "speech"
+  ],
+  "proxy": "gemba_esa-src",
+  "dev_lambda": 0.23624858148970393,
+  "dev_within_cell_r": 0.2537122553711711,
+  "dev_n": 7826,
+  "nominal_w": [
+   0.0556,
+   0.1852,
+   0.5309,
+   0.2284
+  ],
+  "oracle_minimax_regret": 0.00898142587030859,
+  "n_distinct_vertex_winners": 4,
+  "nominal_winner_is_minimax_choice": false,
+  "proxy_only_excess_regret": 0.01438416193970582,
+  "second_best_regret_gap": 0.00703750417087512
+ },
+ "wmt24_en-es|primary_metric": {
+  "K": 14,
+  "G": 4,
+  "items": 622,
+  "cell_sizes": [
+   110,
+   124,
+   281,
+   107
+  ],
+  "strata": [
+   "literary",
+   "news",
+   "social",
+   "speech"
+  ],
+  "proxy": "MetricX-24-Hybrid-QE-src",
+  "dev_lambda": 0.2157743302253066,
+  "dev_within_cell_r": 0.2748318041976257,
+  "dev_n": 7826,
+  "nominal_w": [
+   0.1768,
+   0.1994,
+   0.4518,
+   0.172
+  ],
+  "oracle_minimax_regret": 0.000325445412002634,
+  "n_distinct_vertex_winners": 2,
+  "nominal_winner_is_minimax_choice": true,
+  "proxy_only_excess_regret": 0.010141273342689217,
+  "second_best_regret_gap": 0.007938550741495076
+ },
+ "wmt24_en-es|primary_llm_judge": {
+  "K": 14,
+  "G": 4,
+  "items": 622,
+  "cell_sizes": [
+   110,
+   124,
+   281,
+   107
+  ],
+  "strata": [
+   "literary",
+   "news",
+   "social",
+   "speech"
+  ],
+  "proxy": "gemba_esa-src",
+  "dev_lambda": 0.23624858148970393,
+  "dev_within_cell_r": 0.2537122553711711,
+  "dev_n": 7826,
+  "nominal_w": [
+   0.1768,
+   0.1994,
+   0.4518,
+   0.172
+  ],
+  "oracle_minimax_regret": 0.000325445412002634,
+  "n_distinct_vertex_winners": 2,
+  "nominal_winner_is_minimax_choice": true,
+  "proxy_only_excess_regret": 0.009868412207369226,
+  "second_best_regret_gap": 0.007938550741495076
+ },
+ "wmt23_en-de|primary_metric": {
+  "K": 12,
+  "G": 4,
+  "items": 460,
+  "cell_sizes": [
+   104,
+   206,
+   58,
+   92
+  ],
+  "strata": [
+   "news",
+   "social",
+   "speech",
+   "user_review"
+  ],
+  "proxy": "MetricX-23-QE-src",
+  "dev_lambda": 0.39569281603039225,
+  "dev_within_cell_r": 0.5503755574257182,
+  "dev_n": 17655,
+  "nominal_w": [
+   0.2261,
+   0.4478,
+   0.1261,
+   0.2
+  ],
+  "oracle_minimax_regret": 0.02385367892978074,
+  "n_distinct_vertex_winners": 2,
+  "nominal_winner_is_minimax_choice": true,
+  "proxy_only_excess_regret": 0.035785451504991794,
+  "second_best_regret_gap": 0.020733277591943322
+ },
+ "wmt23_en-de|primary_llm_judge": {
+  "K": 12,
+  "G": 4,
+  "items": 460,
+  "cell_sizes": [
+   104,
+   206,
+   58,
+   92
+  ],
+  "strata": [
+   "news",
+   "social",
+   "speech",
+   "user_review"
+  ],
+  "proxy": "GEMBA-MQM-src",
+  "dev_lambda": 0.3576557581288477,
+  "dev_within_cell_r": 0.4555801526467216,
+  "dev_n": 17655,
+  "nominal_w": [
+   0.2261,
+   0.4478,
+   0.1261,
+   0.2
+  ],
+  "oracle_minimax_regret": 0.02385367892978074,
+  "n_distinct_vertex_winners": 2,
+  "nominal_winner_is_minimax_choice": true,
+  "proxy_only_excess_regret": 0.0,
+  "second_best_regret_gap": 0.020733277591943322
+ }
+}
