@@ -1,0 +1,24 @@
+# Amendment 02 to declaration v1.0 (2026-11-28). See docs/decision_log.md.
+# Reason: synthetic run synth-20261128-ecc523b0 showed that with pilot_per_cell = 2 the pilot
+# cost and the noise in a 2-point lam make D0 PPI worse than human-only at the 5% budget
+# (MSE ratio ~1.10). Spec §6.1 allows lam to be fitted on disjoint development panels.
+# This amendment makes that the primary PPI baseline. It was written after the synthetic run
+# only; no WMT gold for any panel was viewed. The pilot-lam D0 stays as a secondary arm.
+amends: "1.0"
+ppi_lambda:
+  primary:
+    method: dev_panel                # no pilot; the whole budget goes to final draws
+    estimator: within_cell_pooled    # lam = clip(sum_c sum_i (F-Fc)(Y-Yc) / sum_c sum_i (F-Fc)^2, 0, 1)
+    scope: per_panel_per_proxy       # one scalar lam for every cell of the target panel
+    outputs_from_dev_panel: [lam, within_cell_r, n_items]   # nothing else is reported
+  secondary:
+    method: pilot                    # the original D0: pilot_per_cell from v1.0, charged
+  dev_panels:                        # disjoint language pairs; these become dev-only and are never evaluated
+    wmt24_mqm: {year: wmt24, lp: ja-zh, gold: mqm}            # for wmt24 en-de and en-es
+    wmt23_mqm: {year: wmt23, lp: zh-en, gold: mqm}            # for wmt23 en-de
+    wmt24_esa: leave_one_pair_out    # lam for each ESA pair from the other 8 ESA pairs pooled
+    ppe: none                        # PPE keeps the pilot lam (external validation only)
+  dev_panel_rules:                   # same as the target: systems, items, canary, transforms, proxies
+    systems: all_with_human_scores_excluding_references
+    gold_transform: primary          # mqm_clip 25 / esa_div100; sensitivity variants refit lam
+    proxy_transform: ecdf_midrank_per_panel   # computed on the dev panel itself

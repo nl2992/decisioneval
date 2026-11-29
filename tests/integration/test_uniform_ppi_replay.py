@@ -62,3 +62,32 @@ def test_proxy_modes_and_controls():
     p = sp(K=4, G=4, n_per_group=4000, dominant_gap=3.0, seed=1)
     mu = p.true_cell_means()
     assert (mu.argmax(axis=1) == 0).all()
+
+
+def test_fixed_dev_lambda_skips_pilot_and_stays_unbiased():
+    from decisioneval.estimators.ppi.residual import lam_within_cell
+    dev = synthetic_panel(K=4, G=3, n_per_group=300, seed=99, arm_bias=[0.3, 0, -0.3, 0])
+    cell = dev.strata[:, None] * dev.Y.shape[1] + np.arange(dev.Y.shape[1])[None, :]
+    lam, r = lam_within_cell(dev.F, dev.Y, cell)
+    assert 0 < lam <= 1 and 0 < r < 1
+    panel = synthetic_panel(K=4, G=3, n_per_group=200, seed=11, arm_bias=[0.8, 0, 0, -0.5])
+    mu = panel.true_cell_means()
+    errs = []
+    for s in range(200):
+        rep = Replay(panel, budget=600, seed=s, keep_ledger=False)
+        out = uniform_ppi(rep.view, np.eye(3), lam=lam, seed=s)
+        assert out["spent"] == 600 and (out["n"] == 50).all() and (out["lam"] == lam).all()
+        errs.append(out["mu_hat"] - mu)
+    errs = np.array(errs)
+    assert (np.abs(errs.mean(axis=0)) < 4 * errs.std(axis=0) / np.sqrt(200) + 1e-3).all()
+
+
+def test_lam_within_cell_ignores_between_cell_shifts():
+    from decisioneval.estimators.ppi.residual import lam_within_cell
+    rng = np.random.default_rng(0)
+    F = rng.normal(size=4000)
+    cell = np.repeat(np.arange(4), 1000)
+    Y = 0.5 * F + 3.0 * cell + rng.normal(scale=0.1, size=4000)   # big between-cell shift
+    lam, r = lam_within_cell(F, Y, cell)
+    assert abs(lam - 0.5) < 0.02 and r > 0.95
+    assert lam_within_cell(np.zeros(10), np.ones(10), np.zeros(10)) == (0.0, 0.0)
