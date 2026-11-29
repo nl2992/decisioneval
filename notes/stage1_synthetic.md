@@ -236,3 +236,53 @@ These used the same dev panels, replicate count and protocol as DBAA (§6). The 
 | ao_lucb (10 rounds unless stated) | e .1: −13.9% / +11.9%; e .2: −13.0% / +25.5%; **e .4: −14.3% / +29.4%**; e .2 r5: −22.5% / +17.0%; e .2 r20: +4.0% / +16.8% | e .4, r10 |
 
 **Warning, recorded before the grid run.** On dev panels the regret-ranked Zouhar adaptation beats DBAA-D3 (+20.7% vs +13.4% at 5%; +30.8% vs +26.8% at 20%). The held-out grid v5 decides.
+
+## 9. Grid v5: DBAA vs the spec §8 comparators
+
+**Run ID:** `synth-20261128-4d450db7`
+**Config:** `configs/stress/synthetic_grid_v5.yaml`, SHA256 `4d450db7…`, declared in `046f054`; runner fix `e889a2c` committed before the run
+**Runtime:** 1,224 s; 1,000 replicates per condition
+**Analysis:** `scripts/analyse_grid_v5.py`
+**Figure:** `figures/out/fig_comparators.pdf`
+
+The arms shared with v4 reproduce it exactly (544 rows, Δ = 0). The condition (60 independent synthetic panels) is the unit for the ± s.e. figures below.
+
+Mean excess regret over the 60 main conditions, with change vs uniform dev-λ PPI:
+
+| arm | 5% | 20% |
+|---|---|---|
+| uniform dev-λ PPI | .0269 | .0114 |
+| Neyman (D1) | .0271 (−0.4%) | .0114 (−0.3%) |
+| ASI / active testing* | .0273 (−1.4%) | .0115 (−0.7%) |
+| oracle Neyman† | .0272 (−0.9%) | .0115 (−0.8%) |
+| Ao-style LUCB* | .0259 (+3.8%) | **.0080 (+29.7%)** |
+| **Zouhar 1/rank*** | **.0220 (+18.5%)** | .0081 (+28.9%) |
+| DBAA-D3 (ours) | .0242 (+10.3%) | .0084 (+26.1%) |
+| human-only | .0360 (−33.5%) | .0150 (−31.8%) |
+
+\* = adapted to minimax regret over W; † = diagnostic.
+
+**Head-to-head, D3 minus comparator** (mean over conditions ± s.e.):
+
+| comparator | 5% | 20% |
+|---|---|---|
+| Zouhar | **+.0022 ± .0005** (D3 10% worse; D3 better in 17% of conditions, worse in 63%) | +.0003 ± .0002 (tie) |
+| Ao-style | −.0018 ± .0011 (≈ tie) | +.0004 ± .0002 (Ao slightly better) |
+| Neyman / ASI / uniform | D3 better by 10–12%, each > 6 s.e. | D3 better by 26–27%, each > 6 s.e. |
+
+**What this says:**
+1. **Variance-oriented allocation does nothing for the decision.** This holds for Neyman, ASI, and even oracle Neyman with the true residual s.d. Spending labels to estimate every cell well does not lower regret.
+2. **Every gain comes from objective-matched focusing** on contenders under minimax regret over W. The simplest such rule wins at the primary 5% budget: Zouhar's 1/rank weights, applied to robust-regret ranks. Its gain grows with K: +6%, +17% and +28% at K = 5, 10 and 20.
+3. **DBAA-D3 is not the best method.**
+   - It loses significantly to the regret-ranked Zouhar adaptation at 5%.
+   - It ties with Zouhar and Ao-style at 20%.
+   - Its extra machinery (the convex surrogate and the near-active screen) buys nothing over 1/rank focusing.
+   - The likely cause is that D3 commits 50% of the budget to uniform stage 1, whereas Zouhar re-ranks every 10%. It is also the most estimation-hungry design. The low budget favours early and repeated refocusing.
+4. **Costs of focusing:** Zouhar and Ao have 2–3× the MSE of uniform. Like D3, they are decision tools, not estimation tools.
+
+**Status vs the spec gate:** **NOT_MET** for "DBAA beats the strongest objective-matched comparator" (spec §11), on synthetic panels. Per spec §7–§11, the remaining options are:
+- (a) narrow the paper to a reproducible empirical finding: "objective-matched focusing on robust-regret contenders is what matters; variance allocation does not". That finding needs real panels.
+- (b) redesign DBAA (for example, multi-round refocusing) **on dev panels only** and re-declare.
+- (c) discontinue the method claim.
+
+This choice belongs to the user.
