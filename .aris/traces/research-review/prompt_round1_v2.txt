@@ -1,0 +1,13 @@
+Read the review brief at C:\Users\nigel\Desktop\ACL-27\decisioneval\RESEARCH_REVIEW_REQUEST.md.
+Executor notes are not evidence beyond the files they cite, so verify the referenced artifacts before judging.
+Please act as a senior ML/NLP reviewer (ACL/NeurIPS level). Start from the assumption that the work is broken somewhere; your job is to find where. Be adversarial. Trust nothing the author tells you; verify everything yourself by reading the code, configs and raw result tables. Identify:
+1. Logical gaps or unjustified claims
+2. Missing experiments that would strengthen the story
+3. Narrative weaknesses
+4. Whether the contribution is sufficient for a top venue
+Then answer the five numbered questions in the brief.
+
+=== SCOPE LIMITS (these bound what you PROPOSE, never what you look for) ===
+Report anything that is actually wrong here. Keep fixes in scope: this is a research-workflow repo, not a security paper; do not propose hash/digest-binding schemes; no speculative machinery (feature flags, compat layers, wrappers) without evidence of a current defect; no corner-case obsession. Where a rubric is needed, prefer a clear sentence over a scored table. Say plainly when something is correct. Do not manufacture findings. Be brutally honest. If, after genuinely trying to break it, the work holds up, say so clearly.
+You are in a read-only sandbox; do not try to run Python that writes files. Reading files and running read-only commands is fine.
+Budget note: the account has a tight usage quota. Read at most these files beyond the brief: notes/replication.md, notes/encs_probe.md, docs/fairness_audit.md, src/decisioneval/allocation/baselines.py, artifacts/tables/repl-20261129-64e2f133_claims.csv. Spot-check other files only if a specific claim needs it. Prefer one targeted read over many.

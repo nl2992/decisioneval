@@ -102,3 +102,6 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Three favour the comparators.
   - Grids v4 and v6 DBAA wins are suspect. The pilot NOT_MET stands.
   - The comparator fix in progress is paused; an expanded amendment 04 is proposed, pending the user.
+- 2026-11-29: **ARIS research review round 1** (Codex gpt-6-astra, xhigh; RESEARCH_REVIEW.md). Verdict: reject as framed; DIAGNOSTIC_ONLY. The reviewer verified the numbers and the comparator defects, rejected the broad claims (allocation > estimator, focusing > variance, proxy coin flip, 10% transition), and flagged Zouhar et al. 2026 as the novelty threat.
+  - Follow-up `scripts/diagnostics/robust_value.py`: robust selection changes the decision on 3/12 panels, with a value of at most .012 (hull W).
+  - Executor recommendation: discontinue Paper 7 as a standalone submission. Pending the user's decision.
