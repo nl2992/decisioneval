@@ -1,0 +1,1 @@
+Read the updated review brief at RESEARCH_REVIEW_ROUND_2.md (current working directory). Focus on whether the corrected cycle was run faithfully, whether our reading of the results holds, and your final recommendation. Be adversarial and verify against the cited artifacts; do not manufacture findings. You are in a read-only sandbox. Respect the budget note in the brief.
