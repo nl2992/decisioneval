@@ -18,20 +18,20 @@ This is a prespecified *corrected reanalysis* of panels already inspected, not i
 
 **Verdict: NOT SUPPORTED.** Two of the three comparisons pass; the one that matters for novelty fails. This is the claims-matrix row *"regret-ranking beats uniform and Neyman but not score-ranking"*:
 - adaptive allocation toward contenders helps on these panels;
-- the deployment-aware (minimax-regret) part of the allocation adds nothing measurable over Zouhar-style ranking by nominal score;
+- the tested, dev-tuned regret-ranking procedure showed no advantage over Zouhar-style ranking by nominal score. This is a failure to establish an advantage, not a demonstrated equivalence: no equivalence margin was tested. The two tuned arms also differ in their opening fraction (.5 vs .2), so this compares tuned procedures rather than isolating the ranking criterion;
 - the result mainly replicates Zouhar et al.
 
 The secondary results agree. Across all 24 secondary cells (2 families × 2 proxies × 2 W shapes × 3 budgets), regret-ranking beats uniform PPI, Neyman and W-Neyman by roughly 20–35%. Against score-ranking the mean relative difference runs from −13% to +6% and is mostly negative. It is worst under the L1 W at 20% (−8% to −13%).
 
 ## Where the robust part could have mattered
 
-The final selector is not where the difference lies either. On ESA × MetricX × hull at 5%, score-ranking's estimates give an excess regret of .0111 with the minimax selector and .0122 with the nominal selector; regret-ranking's give .0116 and .0138.
+The common minimax final selector keeps the choice of selector out of the primary comparison. With an arm's own estimates held fixed, the minimax selector does lower excess regret relative to the nominal selector; robust *selection* helps descriptively even though regret-aware *allocation* does not. On ESA × MetricX × hull at 5%, score-ranking's estimates give an excess regret of .0111 with the minimax selector and .0122 with the nominal selector; regret-ranking's give .0116 and .0138.
 
 The value of robust selection per panel, R_W(nominal winner) − R*:
 - emphasis hull: .0095 (ESA en-hi), .0005 (ESA en-zh), .0121 (MQM WMT24 en-de), and 0 on the other 9 panels;
 - L1 ball: .0034, 0 and .0024 on those three panels, and 0 elsewhere.
 
-These values are no larger than the excess regret the best arm leaves at 5% (.006–.021). On these MT panels the deployment mix rarely changes the decision, so an allocator built around it has little room to differ from one built around the nominal score.
+These values are of a similar order to, or smaller than, the excess regret the best arm leaves at 5% (.006–.021); on WMT24 en-de the robust value (.0121) slightly exceeds it (.0119). The oracle robust value is context, not an upper bound on what an allocation rule could gain under estimation uncertainty. On these MT panels the deployment mix rarely changes the decision, so an allocator built around it has little room to differ from one built around the nominal score.
 
 ## Mechanism ablation (original Zouhar r10 regret ranking, 5%)
 
@@ -42,7 +42,7 @@ These values are no larger than the excess regret the best arm leaves at 5% (.00
 | cover only | .0127 | .0115 |
 | both | .0127 | .0116 |
 
-Covering every cell in the opening round removes the en-cs collapse (.0396 → .0127). Random tie-breaking alone does not; it only spreads the starvation across replicates. This confirms the probe (notes/encs_probe.md) with a saved, declared artifact.
+Covering every cell in the opening round removes the en-cs collapse (.0396 → .0127). Random tie-breaking alone gives only a partial improvement (.0396 → .0216). This confirms the probe (notes/encs_probe.md) with a saved, declared artifact.
 
 ## Accounting and scope
 
@@ -53,4 +53,9 @@ Covering every cell in the opening round removes the en-cs collapse (.0396 → .
 
 ## Status
 
-**DIAGNOSTIC_ONLY. The deployment-aware allocation claim is NOT SUPPORTED, and the DBAA method gate stays NOT_MET.** Allocating labels to contenders beats uniform and noise-based allocation by about a quarter on 12 real MT panels. This is a corrected confirmation of Zouhar et al.'s idea, not a new contribution. Combined with the small value of robust selection on these panels, this is the reviewer's "mainly replicates Zouhar" outcome.
+**DIAGNOSTIC_ONLY. The deployment-aware allocation claim is NOT SUPPORTED, and the DBAA method gate stays NOT_MET.** Allocating labels to contenders beats uniform and noise-based allocation by about a quarter on 12 real MT panels. This is a corrected reanalysis consistent with Zouhar et al.'s allocation principle, not a new contribution and not an independent confirmation. Combined with the small value of robust selection on these panels, this is the reviewer's "mainly replicates Zouhar" outcome.
+
+## Corrections after ARIS round 2
+
+- **Bootstrap bound.** The bound in `corrected_cycle.yaml` is described as "conservative". That word is withdrawn: Monte Carlo noise from the 100 replays is included in the bound, but that does not guarantee it is conservative. The config is hash-frozen, so the correction is recorded here.
+- **Shared source documents.** The bootstrap resamples each language pair with its own RNG. If pairs share source documents, that dependence is not captured. Whether they overlap has not been checked. This qualifies the intervals; it cannot change the verdict, because the score-ranking comparison already fails both point-estimate rules.

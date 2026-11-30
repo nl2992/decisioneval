@@ -123,3 +123,7 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Claims-matrix row: adaptive allocation helps, but the robust contribution is unsupported (mainly replicates Zouhar).
   - The mechanism ablation confirms that coverage alone removes the en-cs collapse.
   - Status: DIAGNOSTIC_ONLY. See notes/corrected_cycle.md.
+- 2026-11-30: **ARIS round 2** (`gpt-6-astra`, effort high; RESEARCH_REVIEW.md). The corrected cycle was judged faithfully run and the verdict stands.
+  - Recommendation: **discontinue Paper 7 as a standalone submission**; a repository technical report is justified.
+  - Wording corrections accepted and applied. The bootstrap is no longer called "conservative" (the config is hash-frozen, so the correction lives in the notes). The unsynchronised resampling of shared source documents is noted.
+  - Final status: DIAGNOSTIC_ONLY. Deployment-aware allocation NOT SUPPORTED. DBAA gate NOT_MET.
