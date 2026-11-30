@@ -1,0 +1,48 @@
+# Amendment 04 (2026-11-29): corrected cycle after ARIS research review round 1 (RESEARCH_REVIEW.md).
+# Status: a PRESPECIFIED CORRECTED REANALYSIS of panels that have already been inspected. It is not
+# independent confirmation. New replay seeds do not make it an independent replication.
+# Written and committed BEFORE the dev tuning and before any corrected run.
+amends: "1.0"
+reason: >
+  The fairness audit (docs/fairness_audit.md) and the en-cs probe (notes/encs_probe.md) found defects
+  in the comparators and baselines: opening rounds that leave cells empty, index-order tie-breaks,
+  unequal dev tuning, and the uniform baselines' unspent remainder.
+fixes:                                   # opt-in flags in allocation/baselines.py and uniform/policy.py
+  cover: true                            # every adaptive arm audits every (domain, system) cell before
+                                         # ranking or estimating variances; charged to B
+  tie_break: random                      # equal allocation remainders and rank ties, seeded by the policy seed
+  spend_all: true                        # uniform arms spend B exactly (random remainder)
+  budget_after_cover: the remaining rounds split B minus the opening round, so total spend = B exactly
+arms:                                    # all share the dev-lambda PPI estimator and the minimax final selector
+  human_uniform: {fn: uniform_ppi, use_proxy: false, spend_all: true}
+  ppi_uniform:   {fn: uniform_ppi, spend_all: true}
+  neyman:        {fn: neyman}                                   # residual-s.d. Neyman (native)
+  neyman_w:      {fn: neyman, objective_matched: true}          # adapted: s.d. x max_v v_g
+  score_rank:    {fn: zouhar, rank_by: nominal, power: 1.0}     # Zouhar-style 1/rank on the nominal score;
+                                                                # the common PPI estimator is substituted (disclosed)
+  regret_rank:   {fn: zouhar, rank_by: regret, power: 1.0}      # adapted: 1/rank on estimated minimax regret over W
+  proxy_only:    {fn: proxy_only}
+  excluded_from_main_claim: [ao_lucb, asi, dbaa_d3, dbaa_mr]    # fidelity not established / historical
+dev_tuning:                              # synthetic dev panels only (notes/stage1_synthetic.md §6 protocol)
+  conditions: [[5, 4, 1000], [10, 4, 1000], [10, 8, 200], [20, 4, 200]]   # K, G, n_per_group; arm-biased proxy
+  panel_seeds: [3, 4, 5, 6]              # one per condition; dev-lambda panel at seed + 7777
+  W: emphasis_hull rho 0.5 around the uniform nominal
+  budgets: [0.05, 0.10, 0.20]
+  replicates: 150                        # replay seeds shared across configurations
+  grids:                                 # four prespecified configurations per tunable arm, in tie-break order
+    regret_rank: [{first_frac: 0.2, rounds: 10}, {first_frac: 0.2, rounds: 20}, {first_frac: 0.5, rounds: 10}, {first_frac: 0.5, rounds: 20}]
+    score_rank:  [{first_frac: 0.2, rounds: 10}, {first_frac: 0.2, rounds: 20}, {first_frac: 0.5, rounds: 10}, {first_frac: 0.5, rounds: 20}]
+    neyman:      [{stage1_frac: 0.2, floor_frac: 0.0}, {stage1_frac: 0.2, floor_frac: 0.25}, {stage1_frac: 0.5, floor_frac: 0.0}, {stage1_frac: 0.5, floor_frac: 0.25}]
+    neyman_w:    [{stage1_frac: 0.2, floor_frac: 0.0}, {stage1_frac: 0.2, floor_frac: 0.25}, {stage1_frac: 0.5, floor_frac: 0.0}, {stage1_frac: 0.5, floor_frac: 0.25}]
+  coverage_overrides_smaller_opening: true
+  selection: lowest equal-weight mean excess regret (primary W) over the 4 conditions x 3 budgets;
+             exact ties go to the earlier configuration in the list
+  untuned: [human_uniform, ppi_uniform, proxy_only]
+reporting:
+  - allocated budget and actual spend, per arm
+  - every arm's excess regret under W with the minimax selector on its own estimates (primary)
+  - every arm's excess regret under W with the nominal selector (argmax w0 . mu_hat) on its own estimates
+  - excess regret under the singleton (nominal) W
+  - the value of robust selection per panel, R_W(nominal winner) - R*
+  - dev-label cost of lambda (leave-one-pair-out uses 59k-74k ESA dev labels per target pair); "B%" is the
+    marginal target budget, not the total supervision
