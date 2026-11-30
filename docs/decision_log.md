@@ -111,3 +111,10 @@ Each entry is dated. Record a threshold **before** the run it governs.
   - Defaults reproduce `repl-20261129-64e2f133` exactly (1,080/1,080 replicate arrays, 20-replay regression check).
   - Tests: `tests/integration/test_amendment04.py`.
   - The analysis is a prespecified corrected reanalysis of panels that have already been inspected, not independent confirmation.
+- 2026-11-29: Amendment 04 dev tuning ran (`artifacts/tables/devtune-a04-e6606b7b.csv`, synthetic dev only, 28 s). Frozen by the declared rule:
+  - regret_rank: first .5, rounds 20;
+  - score_rank: first .2, rounds 20;
+  - neyman and neyman_w: stage1 .2, floor .25. These two are identical on the uniform-nominal dev panels.
+- 2026-11-29: **Corrected cycle declared** in `configs/pilot/corrected_cycle.yaml` (SHA256 `6c2761ff086e1be5cc88b87a3a3e0413306d84860801c7790814b71a458771d3`) with runners `scripts/run_corrected_cycle.py`, `scripts/run_cluster_bootstrap.py` and `scripts/cycle_common.py`, committed before the full run.
+  - Primary test: ESA × MetricX × hull × 5%. regret_rank vs ppi_uniform, neyman_w and score_rank. Each comparison needs ≥ 7/9 pairs better, a mean relative reduction ≥ 10%, and a cluster-bootstrap one-sided 98.33% lower bound > 0.
+  - Smoke runs (3 and 2×2 replays) checked the code; their outputs were deleted unread.

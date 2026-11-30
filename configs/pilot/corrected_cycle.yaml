@@ -1,0 +1,56 @@
+# Corrected cycle (amendment 04): a prespecified corrected reanalysis of already-inspected WMT panels.
+# Declared and committed BEFORE any corrected run on these panels. The arm settings come from the dev
+# tuning in artifacts/tables/devtune-a04-e6606b7b.csv (synthetic dev panels only).
+amendment: configs/pilot/amendment_04.yaml     # SHA256 e6606b7b56101fe923c0f3a25bc22bb99ad5aaf1e92a27ad1617572dacbac9c6
+replicates: 1000
+budgets: [0.05, 0.10, 0.20]                    # fraction of scored item-system entries (panel.Y.size), not of cells
+panels:
+  esa:  {year: wmt24, gold: esa, lps: [en-cs, en-es, en-hi, en-is, en-ja, en-ru, en-uk, en-zh, cs-uk], dev: leave_one_pair_out}
+  mqm:
+    wmt24_en-de: {year: wmt24, lp: en-de, dev: {year: wmt24, lp: ja-zh}}
+    wmt24_en-es: {year: wmt24, lp: en-es, dev: {year: wmt24, lp: ja-zh}}
+    wmt23_en-de: {year: wmt23, lp: en-de, dev: {year: wmt23, lp: zh-en}}
+proxy_roles: [primary_metric, primary_llm_judge]
+W:                                             # both shapes on every panel, so shape is not confounded with family
+  hull: {type: emphasis_hull, rho: 0.5}
+  l1:   {type: l1_ball, radius: 0.4, floor: 0.05}
+fixes: {cover: true, tie_break: random, spend_all: true}
+arms:                                          # frozen from dev tuning (rule in amendment_04.yaml)
+  human_uniform: {fn: uniform_ppi, use_proxy: false}
+  ppi_uniform:   {fn: uniform_ppi}
+  neyman:        {fn: neyman, stage1_frac: 0.2, floor_frac: 0.25}
+  neyman_w:      {fn: neyman, objective_matched: true, stage1_frac: 0.2, floor_frac: 0.25}
+  score_rank:    {fn: zouhar, rank_by: nominal, power: 1.0, first_frac: 0.2, rounds: 20}
+  regret_rank:   {fn: zouhar, rank_by: regret, power: 1.0, first_frac: 0.5, rounds: 20}
+  proxy_only:    {fn: proxy_only}
+mechanism_ablation:                            # ESA x MetricX x hull x 5%, the original zouhar r10 regret ranking
+  arm: {fn: zouhar, rank_by: regret, power: 1.0, rounds: 10}
+  variants:
+    original:     {cover: false, tie_break: fixed}
+    cover_only:   {cover: true,  tie_break: fixed}
+    random_only:  {cover: false, tie_break: random}
+    both:         {cover: true,  tie_break: random}
+primary_test:
+  cell: ESA 9 pairs, primary_metric proxy, hull W, budget 0.05
+  treatment: regret_rank
+  comparisons: [ppi_uniform, neyman_w, score_rank]
+  metric: mean excess regret under W, minimax selector on each arm's own estimates (e_{a,p})
+  each comparison passes only if ALL of:
+    - regret_rank better (e lower) on >= 7 of 9 pairs (1,000-replay run)
+    - equal-pair mean relative reduction (e_comp - e_rr) / e_comp >= 10% (1,000-replay run)
+    - one-sided 98.33% cluster-bootstrap lower bound on the equal-pair mean absolute improvement > 0
+      (Bonferroni over the 3 comparisons, about 5% familywise)
+  verdict: SUPPORTED only if all 3 comparisons pass; otherwise report which pass, per the claims matrix
+cluster_bootstrap:
+  resamples: 500
+  replays_per_resample: 100                     # paired across arms
+  unit: source documents, resampled with replacement within each domain, jointly across systems
+  joint: one resample of all 9 ESA pairs per bootstrap draw; target truth, nominal mix, W and the
+         leave-one-pair-out lambda are all recomputed on the resampled pairs
+  arms: [regret_rank, ppi_uniform, neyman_w, score_rank]
+  statistic: for each comparison, the mean over 9 pairs of (e_comp - e_rr)
+  bound: the 1/60 quantile (percentile bootstrap); includes Monte Carlo noise from 100 replays (conservative)
+  scope: prompt sampling within these panels, not future language pairs
+secondary: everything else (other proxy, L1 W, MQM panels, 10/20% budgets, nominal-selector and singleton
+           metrics, mechanism ablation, robust value). Descriptive; no claims beyond the matrix.
+claims_matrix: RESEARCH_REVIEW.md, "Results-to-claims matrix"
