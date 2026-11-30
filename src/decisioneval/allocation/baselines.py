@@ -21,6 +21,18 @@ confidence sequences, which are out of scope here. Labels: "native" means the pu
                  max_v D_j,leader(v). A share (1 - explore) of each batch goes to the leader's and
                  challenger's cells, split over domains ∝ the maximising vertex (floor 1/(4G)); the rest
                  is uniform exploration.
+
+Amendment 04 (configs/pilot/amendment_04.yaml). All flags are opt-in; the defaults reproduce every
+earlier run exactly.
+  cover=True          the opening round gets max(its share, G*K) labels, so every cell is audited
+                      before any ranking or variance estimate. Without it, a round smaller than the
+                      number of cells leaves cells empty, and an empty cell's estimate lam * Fbar ranks
+                      its system near the bottom (notes/encs_probe.md).
+  tie_break="random"  _allocate breaks equal remainders at random (seeded by the policy seed), not by
+                      index, so the same cells are not favoured or starved in every replicate.
+  first_frac          (zouhar) size of the opening round as a fraction of the budget; None = B // rounds.
+  rank_by="nominal"   (zouhar) rank systems by the nominal score w0 . mu_hat (Zouhar's native target)
+                      instead of estimated minimax regret over W; `nominal` = w0 must then be given.
 """
 from __future__ import annotations
 
@@ -68,8 +80,22 @@ def _choice(mu, V):
     return int(np.argmin(regret_vertices(np.clip(mu, 0, 1), V)))
 
 
-def _allocate(weights, total, floor=0):
-    """Split `total` integer labels ∝ weights, with a per-cell floor and largest-remainder rounding."""
+def _rng(tie_break, seed):
+    if tie_break not in ("fixed", "random"):
+        raise ValueError(tie_break)
+    return np.random.default_rng([int(seed), 404]) if tie_break == "random" else None
+
+
+def _cover(first, B, cells, cover):
+    """Opening-round size: with cover, at least one label per cell (when the budget allows)."""
+    first = int(first)
+    return min(int(B), max(first, cells)) if cover else first
+
+
+def _allocate(weights, total, floor=0, rng=None):
+    """Split `total` integer labels ∝ weights, with a per-cell floor and largest-remainder rounding.
+
+    Equal remainders go to the lowest index (rng None, the original rule) or are broken at random."""
     w = np.maximum(np.asarray(weights, float), 0)
     flat = w.ravel()
     base = np.full(flat.size, floor, int)
@@ -80,12 +106,14 @@ def _allocate(weights, total, floor=0):
     n = np.floor(x).astype(int)
     r = rest - n.sum()
     if r > 0:
-        n[np.argsort(-(x - n))[:r]] += 1
+        frac = x - n
+        order = np.argsort(-frac) if rng is None else np.lexsort((rng.random(flat.size), -frac))
+        n[order[:r]] += 1
     return (base + n).reshape(w.shape)
 
 
-def _uniform_stage(acc, total, stage):
-    n = _allocate(np.ones((acc.G, acc.K)), int(total))
+def _uniform_stage(acc, total, stage, rng=None):
+    n = _allocate(np.ones((acc.G, acc.K)), int(total), rng=rng)
     for g in range(acc.G):
         for m in range(acc.K):
             acc.draw(g, m, n[g, m], stage)
@@ -96,14 +124,17 @@ def _out(acc, V):
     return {"choice": _choice(mu, V), "mu_hat": mu, "n": acc.n.copy(), "spent": acc.view.spent}
 
 
-def neyman(view, V, *, lam, objective_matched=False, stage1_frac=0.5, floor_frac=0.25, seed=0):
+def neyman(view, V, *, lam, objective_matched=False, stage1_frac=0.5, floor_frac=0.25, seed=0, cover=False,
+           tie_break="fixed"):
     acc = _Acc(view, lam)
-    _uniform_stage(acc, np.floor(stage1_frac * view.remaining), "stage1")
+    rng = _rng(tie_break, seed)
+    B = int(view.remaining)
+    _uniform_stage(acc, _cover(np.floor(stage1_frac * B), B, acc.G * acc.K, cover), "stage1", rng)
     w = acc.sd()
     if objective_matched:
         w = w * np.atleast_2d(V).max(axis=0)[:, None]
     B2 = int(view.remaining)
-    n2 = _allocate(w, B2, floor=int(floor_frac * B2 / w.size))
+    n2 = _allocate(w, B2, floor=int(floor_frac * B2 / w.size), rng=rng)
     for g in range(acc.G):
         for m in range(acc.K):
             acc.draw(g, m, n2[g, m], "final")
@@ -139,17 +170,34 @@ def asi(view, V, *, lam, tau=0.5, seed=0):
     return {"choice": _choice(mu, V), "mu_hat": mu, "n": n, "spent": view.spent}
 
 
-def zouhar(view, V, *, lam, rounds=10, power=1.0, seed=0):
+def zouhar(view, V, *, lam, rounds=10, power=1.0, seed=0, cover=False, tie_break="fixed", first_frac=None,
+           rank_by="regret", nominal=None):
     acc = _Acc(view, lam)
+    rng = _rng(tie_break, seed)
     B = int(view.remaining)
-    per = B // rounds
-    _uniform_stage(acc, per, "round1")
+    legacy = not cover and first_frac is None
+    first = _cover(B // rounds if first_frac is None else np.floor(first_frac * B), B, acc.G * acc.K, cover)
+    per = B // rounds if legacy else (B - first) // max(rounds - 1, 1)
+    _uniform_stage(acc, first, "round1", rng)
+    if rank_by == "nominal" and nominal is None:
+        raise ValueError("rank_by='nominal' needs the nominal mix")
     for r in range(1, rounds):
         total = per if r < rounds - 1 else int(view.remaining)
-        Rhat = regret_vertices(np.clip(acc.mu(), 0, 1), V)
-        rank = np.argsort(np.argsort(Rhat, kind="stable"), kind="stable") + 1
+        mu = np.clip(acc.mu(), 0, 1)
+        if rank_by == "regret":
+            key = regret_vertices(mu, V)                       # lower is better
+        elif rank_by == "nominal":
+            key = -(np.asarray(nominal, float) @ mu)           # higher nominal score is better
+        else:
+            raise ValueError(rank_by)
+        if rng is not None:                                    # random rank ties
+            order = np.lexsort((rng.random(len(key)), key))
+        else:
+            order = np.argsort(key, kind="stable")
+        rank = np.empty(len(key), int)
+        rank[order] = np.arange(1, len(key) + 1)
         wsys = 1.0 / rank ** power
-        n = _allocate(np.tile(wsys, (acc.G, 1)), total)
+        n = _allocate(np.tile(wsys, (acc.G, 1)), total, rng=rng)
         for g in range(acc.G):
             for m in range(acc.K):
                 acc.draw(g, m, n[g, m], f"round{r + 1}")

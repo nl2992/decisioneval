@@ -105,3 +105,9 @@ Each entry is dated. Record a threshold **before** the run it governs.
 - 2026-11-29: **ARIS research review round 1** (Codex gpt-6-astra, xhigh; RESEARCH_REVIEW.md). Verdict: reject as framed; DIAGNOSTIC_ONLY. The reviewer verified the numbers and the comparator defects, rejected the broad claims (allocation > estimator, focusing > variance, proxy coin flip, 10% transition), and flagged Zouhar et al. 2026 as the novelty threat.
   - Follow-up `scripts/diagnostics/robust_value.py`: robust selection changes the decision on 3/12 panels, with a value of at most .012 (hull W).
   - Executor recommendation: discontinue Paper 7 as a standalone submission. Pending the user's decision.
+- 2026-11-29: **Corrected cycle started** (the user's choice after ARIS round 1). Amendment 04 is declared in `configs/pilot/amendment_04.yaml` (SHA256 `e6606b7b56101fe923c0f3a25bc22bb99ad5aaf1e92a27ad1617572dacbac9c6`), committed before any dev tuning or corrected run.
+  - Opt-in fixes in `allocation/baselines.py` and `uniform/policy.py`: cover every cell, random tie-breaks, uniform spends B exactly.
+  - Also opt-in: score-ranking (`rank_by="nominal"`) and `first_frac` for `zouhar`.
+  - Defaults reproduce `repl-20261129-64e2f133` exactly (1,080/1,080 replicate arrays, 20-replay regression check).
+  - Tests: `tests/integration/test_amendment04.py`.
+  - The analysis is a prespecified corrected reanalysis of panels that have already been inspected, not independent confirmation.

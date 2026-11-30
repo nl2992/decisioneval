@@ -14,8 +14,8 @@ from decisioneval.objectives.regret.exact import regret_vertices
 
 def uniform_ppi(view, V: np.ndarray, *, pilot_per_cell: int = 5, delta: float = 0.05, eps: float = 0.01,
                 use_proxy: bool = True, seed: int = 0, lam=None,
-                certificate: str = "rectangle") -> dict:
-    """Run the D0 baseline.
+                certificate: str = "rectangle", spend_all: bool = False) -> dict:
+    """Run the D0 baseline. spend_all (amendment 04) spends the B mod cells remainder too.
 
     use_proxy=False forces lam = 0, giving the human-only baseline. Pilot labels are charged
     to the budget, but only the final draws enter the estimate. This keeps the final sample
@@ -49,6 +49,12 @@ def uniform_ppi(view, V: np.ndarray, *, pilot_per_cell: int = 5, delta: float = 
     # Split the remaining budget into equal per-cell counts (cost-aware), rounding down.
     per_cell_cost = view.audit_cost[None, :].repeat(G, 0)
     n = np.floor(view.remaining / per_cell_cost.sum() * np.ones((G, K))).astype(int)
+    if spend_all:        # amendment 04: hand out the B mod cells remainder at random (unit cost only)
+        if np.any(view.audit_cost != 1):
+            raise NotImplementedError("spend_all assumes unit audit cost")
+        extra = int(view.remaining) - int(n.sum())
+        if extra > 0:
+            n.ravel()[np.random.default_rng([int(seed), 405]).choice(G * K, size=extra, replace=False)] += 1
     mu_hat = np.zeros((G, K))
     ybar = np.zeros((G, K))
     for g in range(G):
