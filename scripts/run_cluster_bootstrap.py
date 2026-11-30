@@ -26,7 +26,7 @@ from decisioneval.objectives.regret.exact import regret_vertices
 ROLE = "primary_metric"
 
 
-@functools.lru_cache(maxsize=4)
+@functools.lru_cache(maxsize=1)                # one joint draw per worker at a time (memory)
 def draw(b):
     lps = cc.cfg()["panels"]["esa"]["lps"]
     return {lp: cc.resample_panel(cc.esa_panel(lp, ROLE), np.random.default_rng([b, i, 2027])) for i, lp in enumerate(lps)}
@@ -53,7 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--resamples", type=int)
     ap.add_argument("--replays", type=int)
-    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--workers", type=int, default=8)   # 23 workers ran out of RAM on 16 GB
     a = ap.parse_args()
     cfg = cc.cfg()
     bc = cfg["cluster_bootstrap"]
