@@ -118,3 +118,8 @@ Each entry is dated. Record a threshold **before** the run it governs.
 - 2026-11-29: **Corrected cycle declared** in `configs/pilot/corrected_cycle.yaml` (SHA256 `6c2761ff086e1be5cc88b87a3a3e0413306d84860801c7790814b71a458771d3`) with runners `scripts/run_corrected_cycle.py`, `scripts/run_cluster_bootstrap.py` and `scripts/cycle_common.py`, committed before the full run.
   - Primary test: ESA × MetricX × hull × 5%. regret_rank vs ppi_uniform, neyman_w and score_rank. Each comparison needs ≥ 7/9 pairs better, a mean relative reduction ≥ 10%, and a cluster-bootstrap one-sided 98.33% lower bound > 0.
   - Smoke runs (3 and 2×2 replays) checked the code; their outputs were deleted unread.
+- 2026-11-29: **Corrected cycle ran**: `cc-20261129-6c2761ff` (488 s, clean `289eb70`) and `ccboot-20261129-6c2761ff` (1,171 s). The first bootstrap attempt ran out of RAM with 23 workers; it was rerun with 8 (runner fix `93256ae`, method unchanged).
+  - **Primary: NOT SUPPORTED.** Regret-ranking beats uniform PPI (9/9, +26%, LB +.0023) and W-Neyman (9/9, +24%, LB +.0021) but not score-ranking (3/9, −5%, LB −.0018).
+  - Claims-matrix row: adaptive allocation helps, but the robust contribution is unsupported (mainly replicates Zouhar).
+  - The mechanism ablation confirms that coverage alone removes the en-cs collapse.
+  - Status: DIAGNOSTIC_ONLY. See notes/corrected_cycle.md.
