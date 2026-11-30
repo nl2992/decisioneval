@@ -62,7 +62,7 @@ On 9 of 12 panels, robust selection picks the same system as the nominal mix. Th
 
 The follow-up check above already puts the robust-value row at "negligible" for 9/12 panels, before any corrected cycle runs.
 
-## Proposed corrected cycle (reviewer's design; not declared, not run)
+## Proposed corrected cycle (round-1 historical design; since declared and run, see Round 2)
 
 - **Arms:**
   - full-budget uniform human-only;
@@ -89,3 +89,33 @@ The reviewer's design is sound. But the robust-value check shows the deployment-
 ## Closest prior work flagged by the reviewer
 
 Zouhar et al. EMNLP 2026 (arXiv 2608.03437); Ao et al. arXiv 2601.21471v2; Kossen et al. ICML 2021; Zrnic & Candès ICML 2024; Garivier, Kaufmann & Koolen COLT 2016; Chen et al. AISTATS 2025. These have not yet been checked by `citation-audit`.
+
+## Round 2 (2026-11-30)
+
+- **Reviewer:** same thread, `gpt-6-astra`, effort **high** (the user caps reviewer effort at high), read-only.
+- **Brief:** `RESEARCH_REVIEW_ROUND_2.md`.
+- **Raw response:** `.aris/traces/research-review/2026-11-29_run03/round2_response.md`.
+- **Earlier attempt:** a first resume attempt failed on the usage limit, with the model unpinned (`round2_meta.md`).
+
+**Verdict: discontinue Paper 7 as a standalone ACL/Findings submission. No further experiment is needed to justify stopping.** DIAGNOSTIC_ONLY, the corrected-allocation verdict NOT SUPPORTED and the DBAA gate NOT_MET all stand. A repository technical report is justified after the wording corrections.
+
+**What the reviewer verified:**
+- the frozen configurations match the declared dev-selection rule;
+- Neyman and W-Neyman share a setting legitimately;
+- the coverage, tie-break and full-spend fixes are implemented;
+- all 864 labelled rows spent exactly B;
+- the main run is clean at the declaration commit;
+- the bootstrap has 18,000 rows and reproduces the reported bounds;
+- the declared rule was applied correctly;
+- regret-ranking is worse than score-ranking in 17 of 24 secondary cells.
+
+**Corrections, all accepted and applied in notes/corrected_cycle.md:**
+- "adds nothing measurable" becomes "no advantage shown for the tested, dev-tuned procedure", with no equivalence claimed and the opening-fraction confound noted;
+- "corrected confirmation of Zouhar" becomes "corrected reanalysis consistent with Zouhar's principle";
+- the random-ties result is stated as the observed partial improvement;
+- the robust-value comparison is softened, with the WMT24 en-de exception and "context, not an upper bound";
+- the bootstrap bound is no longer called "conservative";
+- the unsynchronised resampling of shared source documents is noted as an open qualification;
+- the robust final selector does lower regret descriptively; it is the regret-aware *allocation* that is unsupported.
+
+**Not recommended:** a fixed-opening-fraction comparison plus an equivalence analysis. It would sharpen the negative result, but it would not fix novelty. A different domain is a separate project, not a rescue of Paper 7, and must not be chosen by looking at outcomes.
